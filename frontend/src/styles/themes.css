@@ -20,8 +20,8 @@
 }
 
 .theme-select__add {
-  width: 38px;
-  min-width: 38px;
+  width: var(--icon-button-size);
+  min-width: var(--icon-button-size);
   padding: 0;
   font-size: 1.1rem;
   line-height: 1;

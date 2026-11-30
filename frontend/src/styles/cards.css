@@ -85,7 +85,7 @@
 
 .progress {
   margin-top: 12px;
-  height: 10px;
+  height: var(--progress-height);
   border-radius: 999px;
   background: var(--border);
   overflow: hidden;

@@ -8,7 +8,7 @@
 
 .field--grow {
   flex: 1;
-  min-width: 180px;
+  min-width: var(--field-grow-min-width);
 }
 
 .field__label {
@@ -26,7 +26,10 @@
   width: 100%;
 }
 
-.control:focus {
+/* `:focus-within` cubre el botón interno del selector de fecha: el foco está
+   dentro del control, pero el input no coincide con `:focus-visible`. */
+.control:focus-visible,
+.control:focus-within {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
   border-color: var(--primary);
@@ -34,6 +37,6 @@
 
 .control--textarea {
   resize: none;
-  min-height: 56px;
+  min-height: var(--textarea-min-height);
   overflow: hidden;
 }

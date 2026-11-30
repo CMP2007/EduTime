@@ -6,13 +6,25 @@ import HistoryView from '../../src/sessions/HistoryView.jsx';
 import { useSessions } from '../../src/sessions/useSessions.js';
 import { buildSession, buildTheme } from '../fixtures/contracts.js';
 
-const { sessionsApiMock, themesApiMock } = vi.hoisted(() => ({
+const { sessionsApiMock, themesApiMock, layoutMock } = vi.hoisted(() => ({
   sessionsApiMock: { list: vi.fn() },
   themesApiMock: { list: vi.fn() },
+  layoutMock: {
+    availableWidth: 0,
+    containerRef: { current: null },
+    measure: (text) => text.length,
+  },
 }));
 
 vi.mock('../../src/sessions/sessions.api.js', () => ({ sessionsApi: sessionsApiMock }));
 vi.mock('../../src/themes/themes.api.js', () => ({ themesApi: themesApiMock }));
+vi.mock('../../src/sessions/useNoteLayout.js', () => ({
+  useNoteLayout: () => ({
+    containerRef: layoutMock.containerRef,
+    availableWidth: layoutMock.availableWidth,
+    measure: layoutMock.measure,
+  }),
+}));
 
 const THEMES = [
   buildTheme({ id: 'theme-1', name: 'Matemáticas' }),
@@ -25,6 +37,7 @@ beforeEach(() => {
   sessionsApiMock.list.mockReset();
   sessionsApiMock.list.mockResolvedValue([buildSession()]);
   themesApiMock.list.mockReset();
+  layoutMock.availableWidth = 0;
   catalogue = THEMES;
   themesApiMock.list.mockImplementation(async () => catalogue.map((theme) => ({ ...theme })));
 });
@@ -274,5 +287,28 @@ describe('HistoryView · filtro por temática (RF-29)', () => {
     expect(screen.getByLabelText('Hasta').value).toBe('');
     expect(screen.getByLabelText('Buscar en observaciones').value).toBe('');
     expect(screen.getByLabelText('Temática').value).toBe('');
+  });
+});
+
+describe('HistoryView · notas expandidas (RF-18)', () => {
+  it('vuelve a la vista reducida al cambiar un filtro', async () => {
+    layoutMock.availableWidth = 10;
+    sessionsApiMock.list.mockImplementation(async () => [
+      buildSession({ notes: 'Primera parte de una nota larga' }),
+    ]);
+
+    renderHistory();
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Mostrar más' }));
+    expect(screen.getByRole('button', { name: 'Mostrar menos' })).toBeTruthy();
+
+    fireEvent.change(screen.getByLabelText('Buscar en observaciones'), {
+      target: { value: 'nota' },
+    });
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Mostrar más' })).toBeTruthy(),
+    );
+    expect(screen.queryByRole('button', { name: 'Mostrar menos' })).toBeNull();
   });
 });

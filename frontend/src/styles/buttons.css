@@ -3,7 +3,7 @@
   border: 0;
   border-radius: 10px;
   padding: 0 16px;
-  min-height: 42px;
+  min-height: var(--button-min-height);
   font: inherit;
   font-weight: 600;
   cursor: pointer;

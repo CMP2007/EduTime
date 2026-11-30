@@ -161,3 +161,168 @@ describe('hojas de estilo', () => {
     expect(readFileSync(mainPath, 'utf8')).toContain("import './styles/index.css';");
   });
 });
+
+// Valores de layout de RF-5. El ancho del desvanecido de la nota se define aquí
+// y se usa al estilar la nota (T8).
+const LAYOUT_TOKENS = [
+  '--z-modal',
+  '--modal-width',
+  '--modal-width-sm',
+  '--modal-gap',
+  '--heatmap-controls-width',
+  '--heatmap-grid-min-width',
+  '--button-min-height',
+  '--textarea-min-height',
+  '--field-grow-min-width',
+  '--duration-input-width',
+  '--icon-button-size',
+  '--app-max-width',
+  '--app-gutter',
+  '--progress-height',
+  '--subject-track-height',
+  '--heatmap-cell-size',
+];
+
+const NOTE_FADE_TOKEN = '--note-fade-width';
+
+function cssSource(file) {
+  return readFileSync(join(stylesDir, file), 'utf8');
+}
+
+describe('tokens de layout (RF-5 y RF-6)', () => {
+  it('define en :root los 16 valores de layout y el ancho del desvanecido', () => {
+    for (const token of [...LAYOUT_TOKENS, NOTE_FADE_TOKEN]) {
+      expect(rootMatch[1], `falta ${token}`).toContain(`${token}:`);
+    }
+  });
+
+  it('usa cada token de layout al menos una vez', () => {
+    const used = collect(/var\((--[\w-]+)\)/g, styles);
+    const unused = LAYOUT_TOKENS.filter((token) => !used.includes(token));
+
+    expect(unused).toEqual([]);
+  });
+
+  it('no conserva los literales sustituidos por tokens', () => {
+    const literals = {
+      'base.css': ['1040px', 'margin: 32px auto'],
+      'buttons.css': ['min-height: 42px'],
+      'forms.css': ['min-width: 180px', 'min-height: 56px'],
+      'modal.css': ['z-index: 50', 'max-width: 520px', 'max-width: 400px', 'padding: 16px', 'calc(100vh - 32px)'],
+      'sessions.css': ['width: 80px'],
+      'heatmap.css': ['width: 240px', 'min-width: 260px', 'width: 14px', 'height: 14px'],
+      'cards.css': ['height: 10px'],
+      'stats.css': ['height: 8px'],
+      'themes.css': ['width: 38px', 'min-width: 38px'],
+    };
+
+    for (const [file, values] of Object.entries(literals)) {
+      const source = cssSource(file);
+      for (const value of values) {
+        expect(source, `${file} conserva ${value}`).not.toContain(value);
+      }
+    }
+  });
+});
+
+describe('foco visible (RF-1 a RF-4)', () => {
+  it('muestra el anillo de teclado en botones y enlaces', () => {
+    expect(styles).toContain('button:focus-visible');
+    expect(styles).toContain('a:focus-visible');
+  });
+
+  it('usa :focus-visible en los controles y no :focus', () => {
+    const forms = cssSource('forms.css');
+
+    expect(forms).toContain('.control:focus-visible');
+    expect(forms).not.toContain('.control:focus {');
+  });
+
+  it('cubre el foco interno de los campos de fecha con :focus-within', () => {
+    const forms = cssSource('forms.css');
+
+    expect(forms).toContain('.control:focus-within');
+  });
+
+  it('respeta la preferencia de reducir movimiento', () => {
+    expect(styles).toContain('prefers-reduced-motion: reduce');
+  });
+});
+
+function ruleBody(css, selector) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = css.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+
+  return match ? match[1] : '';
+}
+
+describe('duración a 375 px (RF-7 y RF-8)', () => {
+  it('permite encoger el bloque y cada elemento de la fila', () => {
+    const sessions = cssSource('sessions.css');
+    const selectors = ['.duration', '.duration__inputs', '.duration__item', '.duration__item input'];
+
+    for (const selector of selectors) {
+      expect(ruleBody(sessions, selector), `${selector} sin min-width`).toContain('min-width: 0');
+    }
+  });
+
+  it('limita el campo al ancho disponible y conserva la fila', () => {
+    const sessions = cssSource('sessions.css');
+    const input = ruleBody(sessions, '.duration__item input');
+
+    expect(input).toContain('width: var(--duration-input-width)');
+    expect(input).toContain('max-width: 100%');
+    expect(ruleBody(sessions, '.duration__inputs')).not.toContain('flex-direction: column');
+  });
+});
+
+describe('notas y alineación de la fila (RF-9, RF-16, RF-19 y RF-20)', () => {
+  it('ocupa el ancho disponible y centra las acciones en la fila', () => {
+    const sessions = cssSource('sessions.css');
+    const main = ruleBody(sessions, '.session__main');
+
+    expect(ruleBody(sessions, '.session')).toContain('align-items: center');
+    expect(main).toContain('flex: 1');
+    expect(main).toContain('min-width: 0');
+  });
+
+  it('reduce la nota a una línea con desvanecido y control superpuesto', () => {
+    const sessions = cssSource('sessions.css');
+    const text = ruleBody(sessions, '.session__notes-text');
+    const fade = ruleBody(
+      sessions,
+      '.session__notes--collapsible:not(.session__notes--expanded)::after',
+    );
+    const toggle = ruleBody(
+      sessions,
+      '.session__notes--collapsible:not(.session__notes--expanded) .session__notes-toggle',
+    );
+
+    expect(text).toContain('white-space: nowrap');
+    expect(text).toContain('overflow: hidden');
+    expect(fade).toContain('var(--note-fade-width)');
+    expect(fade).toContain('linear-gradient');
+    expect(fade).toContain('var(--surface)');
+    expect(toggle).toContain('position: absolute');
+    expect(toggle).toContain('left: 0');
+    expect(toggle).toContain('bottom: 0');
+  });
+
+  it('expande la nota con saltos de línea y el control debajo', () => {
+    const sessions = cssSource('sessions.css');
+    const text = ruleBody(sessions, '.session__notes--expanded .session__notes-text');
+    const toggle = ruleBody(sessions, '.session__notes--expanded .session__notes-toggle');
+
+    expect(text).toContain('white-space: pre-wrap');
+    expect(text).toContain('overflow-wrap: anywhere');
+    expect(toggle).not.toContain('position: absolute');
+    expect(toggle).toContain('margin-top');
+  });
+
+  it('apila la fila en móvil sin centrar los hijos', () => {
+    const sessions = cssSource('sessions.css');
+    const media = sessions.slice(sessions.indexOf('@media (max-width: 560px)'));
+
+    expect(ruleBody(media, '.session')).toContain('align-items: stretch');
+  });
+});

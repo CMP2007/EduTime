@@ -32,4 +32,26 @@
   --shadow: 0 10px 30px rgb(15 23 42 / 8%);
   --modal-shadow: 0 20px 50px rgb(15 23 42 / 25%);
   --radius: 14px;
+
+  /* Layout compartido (RF-5). Los puntos de ruptura de las media queries no
+     se convierten en tokens porque no admiten var() en la preludio. */
+  --z-modal: 50;
+  --modal-width: 520px;
+  --modal-width-sm: 400px;
+  --modal-gap: 16px;
+  --heatmap-controls-width: 240px;
+  --heatmap-grid-min-width: 260px;
+  --button-min-height: 42px;
+  --textarea-min-height: 56px;
+  --field-grow-min-width: 180px;
+  --duration-input-width: 80px;
+  --icon-button-size: 38px;
+  --app-max-width: 1040px;
+  --app-gutter: 32px;
+  --progress-height: 10px;
+  --subject-track-height: 8px;
+  --heatmap-cell-size: 14px;
+
+  /* Reserva del desvanecido de la nota reducida. */
+  --note-fade-width: 32px;
 }

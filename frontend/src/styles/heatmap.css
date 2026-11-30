@@ -17,13 +17,13 @@
 
 .heatmap-panel--controls {
   flex: 0 0 auto;
-  width: 240px;
+  width: var(--heatmap-controls-width);
   margin-left: calc(var(--heatmap-gap) * 2);
 }
 
 .heatmap-panel--grid {
   flex: 1 1 0;
-  min-width: 260px;
+  min-width: var(--heatmap-grid-min-width);
   display: flex;
   justify-content: flex-start;
 }
@@ -83,8 +83,8 @@
 }
 
 .heatmap__cell {
-  width: 14px;
-  height: 14px;
+  width: var(--heatmap-cell-size);
+  height: var(--heatmap-cell-size);
   border: 0;
   padding: 0;
   border-radius: 3px;

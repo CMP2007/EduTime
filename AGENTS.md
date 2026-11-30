@@ -87,7 +87,8 @@ frontend/src/
   hooks/                       # hooks genéricos (useDebouncedValue)
   navigation/                  # pestañas, direcciones y hook de ruta
   seed/                        # aviso de datos de ejemplo: api + diálogo
-  sessions/                    # api, hooks, formulario, historial
+  sessions/                    # api, hooks, formulario, historial y nota reducible
+                               # (notePreview.js, useNoteLayout.js, SessionNotes.jsx)
   stats/                       # api, hook, tarjetas, heatmap
   themes/                      # api, hook, selector, gestor y borrado
   utils/                       # helpers de tiempo y fecha

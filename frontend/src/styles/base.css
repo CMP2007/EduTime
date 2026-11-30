@@ -12,8 +12,8 @@ body {
 }
 
 .app {
-  width: min(1040px, calc(100% - 32px));
-  margin: 32px auto 64px;
+  width: min(var(--app-max-width), calc(100% - var(--app-gutter)));
+  margin: var(--app-gutter) auto 64px;
 }
 
 .app__header {

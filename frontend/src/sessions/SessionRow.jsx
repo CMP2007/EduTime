@@ -1,7 +1,8 @@
 import { formatDateLong } from '../utils/date.js';
 import { formatMinutes } from '../utils/time.js';
+import SessionNotes from './SessionNotes.jsx';
 
-function SessionRow({ session, onEdit, onDelete }) {
+function SessionRow({ session, listVersion, onEdit, onDelete }) {
   return (
     <li className="session">
       <div className="session__main">
@@ -12,7 +13,7 @@ function SessionRow({ session, onEdit, onDelete }) {
         <time className="session__date" dateTime={session.date}>
           {formatDateLong(session.date)}
         </time>
-        {session.notes && <p className="session__notes">{session.notes}</p>}
+        <SessionNotes notes={session.notes} listVersion={listVersion} />
       </div>
       <div className="session__actions">
         <button type="button" className="button button--ghost" onClick={() => onEdit(session)}>

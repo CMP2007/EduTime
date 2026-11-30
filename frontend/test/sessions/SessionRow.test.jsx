@@ -50,3 +50,18 @@ describe('SessionRow · temática actual (RF-32)', () => {
     expect(onDelete).toHaveBeenCalledWith(session);
   });
 });
+
+describe('SessionRow · nota (RF-10)', () => {
+  it('muestra la nota a través del componente de notas', () => {
+    render(
+      <SessionRow
+        session={buildSession({ notes: 'Repaso de integrales.' })}
+        listVersion={1}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('Repaso de integrales.')).toBeTruthy();
+  });
+});

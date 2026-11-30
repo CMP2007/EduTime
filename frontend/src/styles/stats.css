@@ -64,7 +64,7 @@
 }
 
 .subject__track {
-  height: 8px;
+  height: var(--subject-track-height);
   background: var(--track);
   border-radius: 999px;
   overflow: hidden;
