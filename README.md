@@ -188,4 +188,4 @@ npm run test:e2e
 Usa un almacén desechable en `e2e/.data` y los puertos 3101/5174; no lee ni escribe
 `backend/data`. No forma parte de `npm test`.
 
-La documentación oficial (funcionalidades, reglas, modelo, API) está en este archivo (`README.md`). La guía operativa para agentes (capas, convenciones de código, flujo SDD, tests) está en [`AGENTS.md`](./AGENTS.md); el diario del proyecto en [`MEMORY.md`](./MEMORY.md). Ver [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md) para pendientes documentadas.
+La documentación oficial (funcionalidades, reglas, modelo, API) está en este archivo (`README.md`). La guía operativa para agentes (capas, convenciones de código, flujo SDD, tests) está en [`AGENTS.md`](./AGENTS.md); el diario del proyecto en [`MEMORY.md`](./MEMORY.md). Ver [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md) para el registro histórico de la deuda técnica resuelta antes de SDD.
