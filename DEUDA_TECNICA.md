@@ -35,7 +35,7 @@ tests sin cambio observable. No queda ningún ítem en curso ni pendiente.
 | B0-4 | `README.md` desincronizado con la regla real de racha | baja | README corregido: racha = días consecutivos con meta cumplida (≥180 min), viva hasta fin del día y con récord. |
 | B0-5 | Patrón `version` / refresh por props (invalidación gruesa) | media | `DataRefreshContext` con versiones por recurso; `App` refresca y los hooks descartan respuestas obsoletas con `requestId`. |
 | B0-6 | Sin TypeScript ni validación del contrato de datos | media-alta | `packages/domain-contracts` con JSDoc y validadores en runtime; se valida en el borde del frontend y en tests del backend. Spec 002. |
-| B0-7 | Sin tests de frontend ni E2E | alta | Vitest + Testing Library + jsdom y 31 escenarios E2E con Playwright (`npm run test:e2e`). Spec 010. |
+| B0-7 | Sin tests de frontend ni E2E | alta | Vitest + Testing Library + jsdom y 31 escenarios E2E con Playwright (`npm run test:e2e`); la comprobación del árbol de accesibilidad sustituye al lector de pantalla real. Spec 010. |
 
 ## Bloque 1 — Cimientos y configuración
 

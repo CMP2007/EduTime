@@ -50,9 +50,8 @@
 
 6. **Documentación y deuda**.
    - `README.md`: duración parcial, mínimo 15, máximo 23:59 (1439), ajuste al editar sin duración y `durationMinutes` directo no aceptado. Añadir una nota de que una duración guardada no numérica o no entera queda fuera de alcance (no se define comportamiento para datos corruptos de tipo).
-   - `DEUDA_TECNICA.md`: B4-2 resuelto; resumen 37 resueltas, 30 pendientes y 1 en curso.
-   - `deuda/bloque_3.md`: resolución de B4-2.
-   - `deuda/bloque_10.md` y `deuda/bloque_12.md`: marcar B4-2 como hecho y remitir a la feature 005.
+   - `DEUDA_TECNICA.md`: B4-2 resuelto con su resolución; resumen 37 resueltas, 30 pendientes y
+     1 en curso. El registro consolidado remite a la feature 005.
    - `MEMORY.md`: feature 005, B4-2 resuelto y total de tests real.
    - `AGENTS.md` no cambia: no hay estructura, convención ni comando nuevos.
 
@@ -64,10 +63,7 @@
 | `backend/test/sessions.service.test.js` | Tests de creación/edición parcial, errores, precedencia, máximo y ajuste. |
 | `backend/test/app.test.js` | Tests HTTP de POST/PUT parciales, 400 y ajuste. |
 | `README.md` | Reglas y API de duración parcial, máximo 1439 y ajuste. |
-| `DEUDA_TECNICA.md` | B4-2 resuelto y resumen actualizado. |
-| `deuda/bloque_3.md` | Resolución de B4-2. |
-| `deuda/bloque_10.md` | B4-2 marcado como hecho. |
-| `deuda/bloque_12.md` | B4-2 marcado como hecho. |
+| `DEUDA_TECNICA.md` | B4-2 resuelto, con su resolución y el resumen actualizado. |
 | `MEMORY.md` | Feature 005 y total de tests. |
 
 No cambian: `backend/src/sessions/sessions.routes.js`, `backend/src/app.js`, `packages/domain-constants/index.js`, `packages/domain-contracts/**`, `frontend/**`, `backend/data/sessions.json`, `AGENTS.md`.
@@ -129,7 +125,7 @@ No cambian: `backend/src/sessions/sessions.routes.js`, `backend/src/app.js`, `pa
 2. Verificar el servicio en verde y comprobar que los tests fallan al revertir cada regla.
 3. Escribir los tests HTTP de POST/PUT parciales, errores y ajuste; ejecutar sin tocar rutas.
 4. Actualizar `README.md`.
-5. Actualizar `DEUDA_TECNICA.md`, `deuda/bloque_3.md`, `deuda/bloque_10.md`, `deuda/bloque_12.md` y `MEMORY.md`.
+5. Actualizar `DEUDA_TECNICA.md` y `MEMORY.md`.
 6. Ejecutar `npm test`, `npm run lint`, mutación y `git status`. UI: no aplica (el formulario no cambia).
 
 Rollback: revertir `sessions.service.js`, sus tests y la documentación. No hay cambios de contrato ni de datos persistidos, así que no hace falta migración ni restauración de datos.

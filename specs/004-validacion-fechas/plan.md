@@ -151,11 +151,10 @@
      derivados y el campo `notice` de `/api/stats`.
    - `AGENTS.md`: añadir `packages/domain-dates/` a la estructura y mencionar que la regla de
      fechas es compartida.
-   - `DEUDA_TECNICA.md` y los archivos de bloque: marcar B3-2, B3-3, B4-4, B8-1 y B9-5 como
-     resueltos, con la evidencia de tests; ajustar el resumen a 35 resueltas, 32 pendientes y 1
-     en curso (68 debilidades en la tabla) y las prioridades que citan esos IDs. En
-     `deuda/bloque_10.md` y `deuda/bloque_12.md` no se repite la explicación: se remite a la
-     feature 004.
+   - `DEUDA_TECNICA.md`: marcar B3-2, B3-3, B4-4, B8-1 y B9-5 como resueltos, con la evidencia
+     de tests; ajustar el resumen a 35 resueltas, 32 pendientes y 1 en curso (68 debilidades en
+     la tabla) y las prioridades que citan esos IDs. El registro consolidado no repite la
+     explicación: remite a la feature 004.
    - `MEMORY.md`: registrar la feature 004, el paquete compartido y el nuevo total de tests.
 
 ## Archivos afectados
@@ -190,13 +189,7 @@
 | `frontend/test/fixtures/contracts.js` | `notice: null` en la fixture válida. |
 | `README.md` | Reglas y API de fechas, recorte y `notice`. |
 | `AGENTS.md` | Estructura del nuevo paquete y regla compartida. |
-| `DEUDA_TECNICA.md` | Estado de B3-2, B3-3, B4-4, B8-1 y B9-5 y resumen. |
-| `deuda/bloque_2.md` | Resolución de B3-2 y B3-3. |
-| `deuda/bloque_3.md` | Resolución de B4-4. |
-| `deuda/bloque_6.md` | Resolución de B8-1. |
-| `deuda/bloque_7.md` | Resolución de B9-5. |
-| `deuda/bloque_10.md` | Referencia a la feature 004 sin duplicar la explicación. |
-| `deuda/bloque_12.md` | Referencia a la feature 004 sin duplicar la explicación. |
+| `DEUDA_TECNICA.md` | Estado y resolución de B3-2, B3-3, B4-4, B8-1 y B9-5, resumen y referencia a la feature 004. |
 | `MEMORY.md` | Feature 004 y total de tests. |
 
 ## Decisiones y alternativas
@@ -319,7 +312,7 @@
 7. Adaptar `frontend/src/utils/date.js`, `ActivityHeatmap.jsx` y sus tests.
 8. Crear `StatusNotice.jsx`, adaptar `useSessions`/`HistoryView` y añadir el test de interfaz.
 9. Mostrar `notice` en `StatsDashboard` y `StatsPanel`, añadir `.notice` y sus tests.
-10. Actualizar `README.md`, `AGENTS.md`, `DEUDA_TECNICA.md`, los bloques y `MEMORY.md`.
+10. Actualizar `README.md`, `AGENTS.md`, `DEUDA_TECNICA.md` y `MEMORY.md`.
 11. Ejecutar `npm test`, `npm run lint`, mutación y comprobación manual a 375 px del aviso de
     rango invertido en Historial y del aviso de recorte en Estadísticas. El aviso de recorte
     de Inicio se verifica con el test de componente, porque la interfaz siempre usa la fecha

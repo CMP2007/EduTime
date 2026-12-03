@@ -84,8 +84,8 @@ terminada.
       anuncio de los errores asociados al campo.
 - [x] Marcar en `DEUDA_TECNICA.md` B8-5, B9-3, B9-4 y B9-6 como resueltos, y anotar en B0-7 que el
       anuncio con lector de pantalla queda pendiente de la capa E2E.
-- [x] Actualizar el resumen y los totales de `DEUDA_TECNICA.md` (54/14/1 → 58/10/1) y las notas de
-      prioridad de los bloques 8 y 9.
+- [x] Actualizar el resumen y los totales de `DEUDA_TECNICA.md` (54/14/1 → 58/10/1) y las
+      referencias a los bloques de deuda afectados.
 - [x] Registrar el cierre y la decisión en `MEMORY.md`.
 - Test: no aplica (documentación); se comprueba que los estados, los totales y las referencias son
   coherentes.

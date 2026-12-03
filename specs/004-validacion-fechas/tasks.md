@@ -225,12 +225,9 @@ terminada.
 - [x] `AGENTS.md`: añadir `packages/domain-dates/` a la estructura y la regla compartida de
   fechas.
 - [x] `DEUDA_TECNICA.md`: marcar B3-2, B3-3, B4-4, B8-1 y B9-5 como resueltos con la evidencia
-  de tests; ajustar el resumen a 35 resueltas, 32 pendientes y 1 en curso y las prioridades que
-  citan esos IDs.
-- [x] `deuda/bloque_2.md`, `bloque_3.md`, `bloque_6.md` y `bloque_7.md`: documentar la
-  resolución concreta de cada ID.
-- [x] `deuda/bloque_10.md` y `bloque_12.md`: sustituir la explicación repetida por una
-  referencia corta a la feature 004.
+  de tests, documentar la resolución concreta de cada ID y ajustar el resumen a 35 resueltas,
+  32 pendientes y 1 en curso y las prioridades que citan esos IDs. El registro consolidado
+  remite a la feature 004 sin duplicar la explicación.
 - [x] `MEMORY.md`: registrar la feature 004, el paquete `domain-dates` y el total de tests real.
 - Test: revisión manual de coherencia; no aplica test de comportamiento.
 - Hecho cuando: no queda documentación que contradiga la regla 1990–9999, el recorte o
@@ -238,8 +235,8 @@ terminada.
   curso (B0-7).
 - Evidencia (2026-11-10): `README.md` con fecha real 1990–9999, 400 por fecha/rango, 4000 días,
   recorte y `notice`; `AGENTS.md` con `packages/domain-dates/` y la regla de fechas;
-  `DEUDA_TECNICA.md` con 5 IDs resueltos y resumen 35/32/1; bloques 2, 3, 6 y 7 con la resolución
-  concreta; bloques 10 y 12 con referencia a la feature 004; `MEMORY.md` con la feature, el
+  `DEUDA_TECNICA.md` con 5 IDs resueltos, su resolución concreta, la referencia a la feature 004 y
+  el resumen 35/32/1; `MEMORY.md` con la feature, el
   paquete y 268 tests.
 
 ## T10 — Verificación final, mutación y UI
@@ -351,13 +348,7 @@ T5 y T8 → T9 → T10
 | `frontend/test/stats/StatsPanel.test.jsx` | T8 | Test del aviso en Estadísticas. |
 | `README.md` | T9 | Reglas, API, recorte y `notice`. |
 | `AGENTS.md` | T9 | Estructura y regla compartida. |
-| `DEUDA_TECNICA.md` | T9 | IDs resueltos y resumen. |
-| `deuda/bloque_2.md` | T9 | B3-2 y B3-3. |
-| `deuda/bloque_3.md` | T9 | B4-4. |
-| `deuda/bloque_6.md` | T9 | B8-1. |
-| `deuda/bloque_7.md` | T9 | B9-5. |
-| `deuda/bloque_10.md` | T9 | Referencia a la feature 004. |
-| `deuda/bloque_12.md` | T9 | Referencia a la feature 004. |
+| `DEUDA_TECNICA.md` | T9 | IDs resueltos, resolución concreta, referencia a la feature 004 y resumen. |
 | `MEMORY.md` | T9 | Feature 004 y total de tests. |
 
 ## Archivos que no deben cambiar

@@ -90,12 +90,10 @@ terminada.
 
 ## T7 — Actualizar deuda y `MEMORY.md`
 
-- [x] `DEUDA_TECNICA.md`: marcar B4-2 como resuelto y actualizar el resumen a 37 resueltas, 30 pendientes y 1 en curso.
-- [x] `deuda/bloque_3.md`: escribir la resolución de B4-2 con referencia a la feature 005.
-- [x] `deuda/bloque_10.md` y `deuda/bloque_12.md`: marcar B4-2 como hecho y remitir a la feature 005.
+- [x] `DEUDA_TECNICA.md`: marcar B4-2 como resuelto, escribir su resolución con referencia a la feature 005 y actualizar el resumen a 37 resueltas, 30 pendientes y 1 en curso.
 - [x] `MEMORY.md`: registrar la feature 005, B4-2 resuelto y el total de tests real.
 - Test: no aplica (documentación); se revisa que las referencias y contadores cuadren.
-- Hecho cuando: las cuatro referencias de deuda son coherentes entre sí y con `README.md`.
+- Hecho cuando: `DEUDA_TECNICA.md` y `MEMORY.md` son coherentes con `README.md`.
 
 ## T8 — Verificación final, mutación y limpieza
 
