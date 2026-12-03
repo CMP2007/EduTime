@@ -6,7 +6,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - v1 de StudyTrack funcionando: monorepo con frontend (React 19 + **Vite 8**) y backend (Node + Express 5). Pestañas: Inicio (tarjetas + heatmap), Historial (filtros, editar, eliminar) y Estadísticas (periodos, temáticas, clase más larga).
 - Persistencia en `backend/data/sessions.json` y `backend/data/themes.json` (ignorados por git): lectura única (single-flight), cola de escrituras, tmp único y fallo explícito si un fichero está corrupto o incoherente.
-- **Calidad**: 686 tests — 229 backend (`node --test`) + 405 frontend (Vitest + jsdom + Testing Library) + 29 del contrato + 12 de `domain-dates` + 9 de `domain-themes` + 2 de `domain-constants` — y ESLint en verde. La suite del backend pasa también con `TZ=Europe/Madrid`.
+- **Calidad**: 688 tests — 231 backend (`node --test`) + 405 frontend (Vitest + jsdom + Testing Library) + 29 del contrato + 12 de `domain-dates` + 9 de `domain-themes` + 2 de `domain-constants` — y ESLint en verde. La suite del backend pasa también con `TZ=Europe/Madrid`. Aparte, 31 tests E2E (`npm run test:e2e`), fuera de `npm test`.
 - **Feature 001 (modal accesible)** resuelta; patrones aplicados (accesibilidad, foco, scroll, ErrorBoundary, ApiError).
 - **Feature 002 (contrato de datos)** implementada; B0-6 resuelto sin TypeScript.
 - **Feature 003 (red/proxy/CORS)** implementada y validada (corrección 2026-11-06): sin CORS en el backend, proxy con `/api` relativa y `.env` de la raíz, host local del frontend y del backend, errores de red en español. El layout a 375 px queda fuera de alcance. `DEUDA_TECNICA.md`: B1-6, B1-7, B1-10 y B1-11 resueltos; B11-7 registrado.
@@ -32,6 +32,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - **Feature 009 (estilos, layout y notas)** implementada y validada (2026-11-28): tokens de layout en `tokens.css` (16 valores + `--note-fade-width`), foco visible en botones y enlaces solo con teclado y en campos siempre, duración sin desbordar a 375 px, y nota del historial en una línea con desvanecido y «Mostrar más»/«Mostrar menos» (`notePreview.js` corta por palabra con retroceso a carácter; `useNoteLayout.js` mide con `ResizeObserver`; `SessionNotes.jsx` cubre los cuatro estados, la selección de texto, el foco y el reinicio al recargar el listado). 52 tests nuevos (incluido el foco interno del selector de fecha) y comprobación en Chrome a 375 y 900 px. `DEUDA_TECNICA.md`: B11-4, B11-5, B11-6 y B11-8 resueltos (69/0/1).
 
+- **Feature 010 (tests de extremo a extremo)** implementada (2026-12-03): 31 escenarios en Chromium con `npm run test:e2e` (fuera de `npm test`), almacén temporal `e2e/.data` y puertos 3101/5174; cobertura de RF-1…RF-20 y caso a 375 px sin scroll horizontal. Único cambio de producción: `STUDYTRACK_DATA_DIR` en `fileStore.js`. Suite verde dos veces seguidas, sin residuos; `npm test` (688) y `npm run lint` en verde. `DEUDA_TECNICA.md`: B0-7 resuelto (70/0/0). Se conservan `spec.md`, `plan.md` y `tasks.md`; `EJECUCION.md` se elimina por ser una guía temporal. `README.md` y `AGENTS.md` documentan el comando, el aislamiento y `STUDYTRACK_DATA_DIR`; en plan y guía se anotaron las dos desviaciones de 1.58.2 (`webServer` en raíz, `[invalid]` no soportado en snapshots ARIA).
+
 ## Decisiones (y por qué)
 
 - Persistencia en JSON con `fs` (sin dependencias). Repositorio como **fábrica** (`createSessionsRepository(store)`) para simular en tests; single-flight, cola de escrituras, tmp único; fichero corrupto → **fallar**, no sobrescribir.
@@ -53,8 +55,10 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - Fechas: local, comparar como `YYYY-MM-DD` y por tupla numérica (nunca como texto si puede haber años de 5 cifras). Validar entradas de usuario, recortar solo rangos derivados. En flex items, `width: 100%` puede cortar; usar `flex: 1 1 0` + `min-width`.
 - Al subir major con *peers*, revisar `npm ls` y usar `npm dedupe` si hay dos copias.
 - No duplicar flujos externos; respetar gates de clarificación/validación.
+- Con `@playwright/test@1.58.2`, verificar en el código instalado las capacidades que se den por supuestas: no admite `webServer` por proyecto ni `[invalid]` en `toMatchAriaSnapshot`. Para el estado inválido, `toHaveAttribute('aria-invalid', 'true')` + `toHaveAccessibleDescription` cubren lo que el snapshot no puede expresar.
+- En E2E con backend que cachea en memoria, limpiar el almacén **por API** entre tests; borrar el directorio a mano desincroniza la caché.
 
 ## Próximos pasos
 
-- Seguir orden de `DEUDA_TECNICA.md`.
+- Sin deuda pendiente: el trabajo futuro se planifica con specs; mantener verdes `npm test`, `npm run lint` y `npm run test:e2e`.
 - Mantener `npm test` y `npm run lint` en verde antes de cerrar cambios.

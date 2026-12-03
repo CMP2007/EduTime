@@ -4,7 +4,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
-const dataDir = join(currentDir, '..', '..', 'data');
+const defaultDataDir = join(currentDir, '..', '..', 'data');
+
+/** Directorio de datos: variable de entorno explícita o `backend/data`. */
+export function resolveDataDir(env = process.env) {
+  return env.STUDYTRACK_DATA_DIR?.trim() || defaultDataDir;
+}
+
+const dataDir = resolveDataDir();
 
 export const sessionsFile = join(dataDir, 'sessions.json');
 export const themesFile = join(dataDir, 'themes.json');

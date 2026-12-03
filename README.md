@@ -145,6 +145,8 @@ npm run dev
 
 - Frontend: http://localhost:5173
 - Backend: http://localhost:3001
+- `STUDYTRACK_DATA_DIR`: cambia el directorio de datos del backend (por defecto `backend/data`).
+  La suite E2E lo usa para aislar el almacén en `e2e/.data`; en uso normal no hace falta definirlo.
 
 > **Actualización desde una versión anterior:** los datos de `backend/data/` son de muestra y
 > no se migran. Borra esa carpeta antes de arrancar esta versión. Si queda una clase con el
@@ -169,5 +171,21 @@ npm run dev
 | `npm run frontend` | Solo frontend |
 | `npm run backend` | Solo backend |
 | `npm run build` | Build de producción del frontend |
+| `npm test` | Tests de backend, frontend y contrato |
+| `npm run test:e2e` | Suite E2E en Chromium (requiere `npx playwright install chromium`) |
+| `npm run lint` | ESLint sobre todo el monorepo |
+
+### Pruebas de extremo a extremo
+
+La suite E2E cruza frontend, backend y persistencia en Chromium. Antes de la primera ejecución,
+instala el navegador:
+
+```bash
+npx playwright install chromium
+npm run test:e2e
+```
+
+Usa un almacén desechable en `e2e/.data` y los puertos 3101/5174; no lee ni escribe
+`backend/data`. No forma parte de `npm test`.
 
 La documentación oficial (funcionalidades, reglas, modelo, API) está en este archivo (`README.md`). La guía operativa para agentes (capas, convenciones de código, flujo SDD, tests) está en [`AGENTS.md`](./AGENTS.md); el diario del proyecto en [`MEMORY.md`](./MEMORY.md). Ver [`DEUDA_TECNICA.md`](DEUDA_TECNICA.md) para pendientes documentadas.

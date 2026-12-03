@@ -43,11 +43,13 @@ npm run frontend     # solo frontend (vite)
 npm run backend      # solo backend (node --watch src/server.js)
 npm run build        # build de producción del frontend (vite build)
 npm test             # tests de backend, frontend y contrato
+npm run test:e2e     # suite E2E en Chromium (requiere navegador instalado)
 npm run lint         # ESLint sobre todo el monorepo
 ```
 
 - Frontend: http://localhost:5173 · Backend: http://localhost:3001 (`127.0.0.1` por defecto; `HOST=0.0.0.0` lo expone).
-- Tests: backend con `node --test` (`backend/test/`), frontend con Vitest + jsdom (`frontend/test/`) y contrato con `node --test` (`packages/domain-contracts`). Convención: `*.test.js` / `*.test.jsx`.
+- Tests: backend con `node --test` (`backend/test/`), frontend con Vitest + jsdom (`frontend/test/`), contrato con `node --test` (`packages/domain-contracts`) y E2E con Playwright + Chromium (`e2e/`). Convención: `*.test.js` / `*.test.jsx`.
+- E2E: comando separado de `npm test`; usa `e2e/.data` y `STUDYTRACK_DATA_DIR` para no tocar `backend/data`. Antes de la primera ejecución: `npx playwright install chromium`.
 - Linter: ESLint (flat config en `eslint.config.js`).
 - `~/.npmrc` fija `save-exact=true` e `ignore-scripts=true`: las dependencias se instalan con versión exacta.
 
@@ -61,6 +63,12 @@ docs/constitution.md           # principios innegociables
 specs/
   _templates/                  # plantillas de spec, plan y tareas
   <NNN>-<slug>/                # spec.md (qué), plan.md (cómo), tasks.md (pasos)
+e2e/                           # suite de extremo a extremo (Playwright + Chromium)
+  playwright.config.js         # puertos 3101/5174, webServer, navegador
+  startBackend.js              # limpia e2e/.data antes de importar el backend
+  globalSetup.js, globalTeardown.js
+  fixtures.js                  # limpieza por API y helpers
+  tests/                       # escenarios por flujo
 packages/
   domain-constants/            # reglas de dominio compartidas
   domain-dates/                # isValidDateString, compareDateStrings, clampDateRange
@@ -110,7 +118,7 @@ Reglas de negocio, modelo (`Theme` y `Session` con `themeId`/`themeName`) y endp
 - **Contrato de datos**: `packages/domain-contracts` es la fuente única de `/api/themes`, `/api/stats` y `/api/sessions`. El frontend valida con `assertTheme`, `assertThemeList`, `assertStats`, `assertSession` o `assertSessionList`; el backend usa las mismas funciones en sus tests. Se valida presencia, tipo y obligatoriedad (no formatos ni reglas de negocio) y se toleran campos extra. Un fallo lanza `ContractError` con la ruta del primer campo inválido (`summary.totalMinutes`, `[1].durationMinutes`).
 - **Temáticas**: `packages/domain-themes` es la fuente única para normalizar (`normalizeThemeName`), comparar duplicados (`isSameThemeName`) y ordenar (`compareThemeNames`). Se conserva el nombre visible; la comparación ignora extremos, mayúsculas y tildes.
 - **Fechas**: `packages/domain-dates` es la fuente única para validar (`isValidDateString`), comparar por tupla (`compareDateStrings`) y recortar rangos derivados (`clampDateRange`). Las entradas de usuario se validan, nunca se recortan; solo los rangos del sistema se recortan a 1990-01-01–9999-12-31 y, si cambian, la API lo comunica en `notice`.
-- **Arranque**: `backend/src/startup/validateStoredData.js` valida los datos guardados antes de servir (clase con `themeId` existente, sin `title` antiguo). Un dato incoherente falla con mensaje explícito y no sobrescribe nada. Los datos de ejemplo solo se escriben con `POST /api/seed`, nunca al arrancar.
+- **Arranque**: `backend/src/startup/validateStoredData.js` valida los datos guardados antes de servir (clase con `themeId` existente, sin `title` antiguo). Un dato incoherente falla con mensaje explícito y no sobrescribe nada. Los datos de ejemplo solo se escriben con `POST /api/seed`, nunca al arrancar. El directorio de datos se puede sobrescribir con `STUDYTRACK_DATA_DIR` (por defecto `backend/data`); la suite E2E lo usa para aislar `e2e/.data`.
 - **Estilo**: punto y coma, comillas simples, 2 espacios, funciones flecha, sin clases (excepción: `ErrorBoundary` por `componentDidCatch`).
 - El frontend usa `/api` relativo (sin `VITE_API_URL`); el proxy de Vite lo reenvía al backend, configurable con `VITE_PROXY_TARGET` en el entorno o en el `.env` de la raíz (el proceso tiene prioridad; por defecto `http://localhost:3001`).
 - El backend no usa CORS ni emite `Access-Control-Allow-Origin`; escucha en `127.0.0.1` y solo se expone con `HOST` explícito.

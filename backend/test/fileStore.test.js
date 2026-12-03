@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import {
   createFileStore,
   readData,
+  resolveDataDir,
   sessionsFile,
   themesFile,
   writeData,
@@ -35,6 +36,19 @@ describe('fileStore · rutas de datos', () => {
     assert.equal(basename(sessionsFile), 'sessions.json');
     assert.equal(basename(themesFile), 'themes.json');
     assert.notEqual(sessionsFile, themesFile);
+  });
+});
+
+describe('fileStore · ruta configurada', () => {
+  it('usa backend/data cuando no hay STUDYTRACK_DATA_DIR', () => {
+    assert.ok(resolveDataDir({}).endsWith(join('backend', 'data')));
+  });
+
+  it('usa STUDYTRACK_DATA_DIR y recorta espacios', () => {
+    assert.equal(
+      resolveDataDir({ STUDYTRACK_DATA_DIR: '  /tmp/studytrack-e2e  ' }),
+      '/tmp/studytrack-e2e',
+    );
   });
 });
 

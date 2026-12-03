@@ -58,6 +58,13 @@ export default defineConfig([
     languageOptions: { globals: { ...globals.node } },
   },
 
+  // Suite E2E: configuración y tests corren en Node; los callbacks de
+  // page.evaluate se ejecutan en el navegador.
+  {
+    files: ['e2e/**/*.js'],
+    languageOptions: { globals: { ...globals.node, ...globals.browser } },
+  },
+
   // Frontend: entorno navegador + reglas de hooks de React.
   {
     files: ['frontend/**/*.{js,jsx}'],
