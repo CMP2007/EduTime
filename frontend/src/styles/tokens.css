@@ -18,6 +18,8 @@
   --danger-soft-hover: #fee2e2;
   --danger-border: #fecaca;
   --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --success-border: #bbf7d0;
   --warning: #fcd34d;
   --warning-soft: #fffbeb;
   --warning-text: #7c2d12;
@@ -48,6 +50,7 @@
   --icon-button-size: 38px;
   --app-max-width: 1040px;
   --app-gutter: 32px;
+  --live-timer-width: 360px;
   --progress-height: 10px;
   --subject-track-height: 8px;
   --heatmap-cell-size: 14px;

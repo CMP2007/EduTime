@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import Modal from '../components/Modal.jsx';
 import { NOTES_MAX } from 'domain-constants';
 import { parseDurationInput } from './durationInput.js';
-import { splitDuration } from '../utils/time.js';
+import { formatMinutes, splitDuration } from '../utils/time.js';
 import { todayString } from '../utils/date.js';
 import CreatedThemesNotice from '../themes/CreatedThemesNotice.jsx';
 import ThemeSelect from '../themes/ThemeSelect.jsx';
@@ -12,16 +12,30 @@ function emptyForm() {
   return { themeId: '', date: todayString(), hours: 0, minutes: 0, notes: '' };
 }
 
-function toForm(session) {
-  if (!session) return emptyForm();
-  const { hours, minutes } = splitDuration(session.durationMinutes);
-  return {
-    themeId: session.themeId,
-    date: session.date,
-    hours,
-    minutes,
-    notes: session.notes ?? '',
-  };
+function toForm(session, initialValues) {
+  if (session) {
+    const { hours, minutes } = splitDuration(session.durationMinutes);
+    return {
+      themeId: session.themeId,
+      date: session.date,
+      hours,
+      minutes,
+      notes: session.notes ?? '',
+    };
+  }
+
+  if (initialValues) {
+    const { hours, minutes } = splitDuration(initialValues.durationMinutes);
+    return {
+      themeId: initialValues.themeId,
+      date: initialValues.date,
+      hours,
+      minutes,
+      notes: initialValues.notes ?? '',
+    };
+  }
+
+  return emptyForm();
 }
 
 function autoGrow(element) {
@@ -31,7 +45,16 @@ function autoGrow(element) {
 }
 
 /** Formulario emergente para crear y editar una clase. */
-function SessionForm({ open, session, onClose, onSubmit, saving = false }) {
+function SessionForm({
+  open,
+  session,
+  onClose,
+  onSubmit,
+  saving = false,
+  initialValues = null,
+  durationLocked = false,
+  title,
+}) {
   const { themes, loading, loaded, error: themesError, reload, createTheme } = useThemes({ enabled: open });
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState(null);
@@ -43,12 +66,12 @@ function SessionForm({ open, session, onClose, onSubmit, saving = false }) {
 
   useEffect(() => {
     if (open) {
-      setForm(toForm(session));
+      setForm(toForm(session, initialValues));
       setError(null);
       setCreatedThemes([]);
       setShowNotice(false);
     }
-  }, [open, session]);
+  }, [open, session, initialValues]);
 
   useEffect(() => {
     if (open) autoGrow(notesRef.current);
@@ -141,7 +164,7 @@ function SessionForm({ open, session, onClose, onSubmit, saving = false }) {
   return (
     <>
       <Modal
-        title={session ? 'Editar clase' : 'Nueva clase'}
+        title={title ?? (session ? 'Editar clase' : 'Nueva clase')}
         onClose={requestClose}
         labelledBy="session-form-title"
       >
@@ -196,38 +219,47 @@ function SessionForm({ open, session, onClose, onSubmit, saving = false }) {
             <input className="control" type="date" value={form.date} onChange={(event) => update('date', event.target.value)} />
           </label>
 
-          <fieldset
-            className="field duration"
-            aria-describedby={error?.kind === 'duration' ? errorId : undefined}
-          >
-            <legend className="field__label">Duración</legend>
-            <div className="duration__inputs">
-              <label className="duration__item">
-                <input
-                  className="control"
-                  type="number"
-                  min="0"
-                  max="23"
-                  value={form.hours}
-                  onChange={(event) => update('hours', event.target.value)}
-                  aria-invalid={durationFields.includes('hours') ? 'true' : undefined}
-                />
-                <span>horas</span>
-              </label>
-              <label className="duration__item">
-                <input
-                  className="control"
-                  type="number"
-                  min="0"
-                  max="59"
-                  value={form.minutes}
-                  onChange={(event) => update('minutes', event.target.value)}
-                  aria-invalid={durationFields.includes('minutes') ? 'true' : undefined}
-                />
-                <span>minutos</span>
-              </label>
+          {durationLocked ? (
+            <div className="field duration">
+              <span className="field__label">Duración</span>
+              <p className="duration__locked">
+                {formatMinutes(Number(form.hours) * 60 + Number(form.minutes))}
+              </p>
             </div>
-          </fieldset>
+          ) : (
+            <fieldset
+              className="field duration"
+              aria-describedby={error?.kind === 'duration' ? errorId : undefined}
+            >
+              <legend className="field__label">Duración</legend>
+              <div className="duration__inputs">
+                <label className="duration__item">
+                  <input
+                    className="control"
+                    type="number"
+                    min="0"
+                    max="23"
+                    value={form.hours}
+                    onChange={(event) => update('hours', event.target.value)}
+                    aria-invalid={durationFields.includes('hours') ? 'true' : undefined}
+                  />
+                  <span>horas</span>
+                </label>
+                <label className="duration__item">
+                  <input
+                    className="control"
+                    type="number"
+                    min="0"
+                    max="59"
+                    value={form.minutes}
+                    onChange={(event) => update('minutes', event.target.value)}
+                    aria-invalid={durationFields.includes('minutes') ? 'true' : undefined}
+                  />
+                  <span>minutos</span>
+                </label>
+              </div>
+            </fieldset>
+          )}
 
           <label className="field">
             <span className="field__label">

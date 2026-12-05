@@ -55,6 +55,20 @@ export async function createSession(
  * Vacía el almacén a través de la API. No borres `e2e/.data` entre tests: el
  * backend mantiene una caché en memoria y seguiría sirviendo datos viejos.
  */
+/** Inicia el cronómetro de clase en vivo desde la cabecera. */
+export async function startLiveTimer(page, { themeName, notes = '' }) {
+  await page.getByRole('button', { name: 'Registrar clase en vivo' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Registrar clase en vivo' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Temática', { exact: true }).selectOption({ label: themeName });
+  if (notes) await dialog.getByLabel(/Observaciones/).fill(notes);
+  await dialog.getByRole('button', { name: 'Empezar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    page.getByRole('region', { name: 'Cronómetro de clase en vivo' }),
+  ).toBeVisible();
+}
+
 export async function resetStore(request) {
   const sessionsResponse = await request.get(`${API_URL}/sessions`);
   expect(sessionsResponse.ok()).toBe(true);

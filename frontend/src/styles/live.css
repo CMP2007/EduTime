@@ -1,0 +1,192 @@
+/* Cronómetro de clases en vivo: panel flotante, tarjeta y reloj. */
+
+/* Columna de acciones: «Temáticas» a la izquierda y, debajo de «+ Nueva
+   clase», el botón de inicio. La altura se reserva para que la cabecera no
+   cambie al desaparecer el botón (RF-31). */
+.app__actions-main {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  min-height: calc(var(--button-min-height) * 2 + 10px);
+}
+
+.live-start {
+  width: 100%;
+}
+
+.live-timer {
+  position: fixed;
+  top: calc(var(--app-gutter) + 104px);
+  right: var(--app-gutter);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: var(--live-timer-width);
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--modal-shadow);
+  animation: live-timer-collapse 0.16s ease-out;
+}
+
+.live-timer:focus {
+  outline: none;
+}
+
+.live-timer--expanded {
+  animation-name: live-timer-expand;
+}
+
+@keyframes live-timer-expand {
+  from { opacity: 0.85; transform: translateY(-4px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes live-timer-collapse {
+  from { opacity: 0.9; transform: scale(1.01); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.live-timer--below-min {
+  border-color: var(--danger-border);
+  background: var(--danger-soft);
+}
+
+.live-timer--ready {
+  border-color: var(--success-border);
+  background: var(--success-soft);
+}
+
+.live-timer__main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.live-timer__side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.live-timer__toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  max-width: 60%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.live-timer__theme {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-timer__clock {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.1;
+}
+
+.live-timer__status,
+.live-timer__threshold {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.live-timer__status {
+  color: var(--text-soft);
+}
+
+.live-timer__threshold {
+  color: var(--danger);
+}
+
+.live-timer__notices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.live-timer__notice {
+  margin: 0;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+}
+
+.live-timer__theme-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.live-timer__controls {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+/* Los tres controles caben en una fila para no superar la altura máxima. */
+.live-timer__controls .button {
+  flex: 1;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.live-timer__controls[hidden] {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .app__actions-main {
+    width: 100%;
+  }
+
+  /* Reserva espacio para que el panel fijo no tape el final del contenido. */
+  .app--live-timer {
+    padding-bottom: 160px;
+  }
+
+  .live-timer {
+    top: auto;
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+    padding: 10px 12px;
+  }
+
+  .live-timer__toggle {
+    max-width: 55%;
+  }
+
+  .live-timer__clock {
+    font-size: 1.35rem;
+  }
+}

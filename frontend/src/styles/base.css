@@ -18,11 +18,24 @@ body {
 
 .app__header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 0;
+}
+
+.app__brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+/* Las pestañas viven en la columna de marca: su posición no depende de la
+   altura de las acciones ni de la tarjeta del cronómetro (RF-31). */
+.app__brand .tabs {
+  margin-top: 20px;
 }
 
 .app__title {
@@ -45,9 +58,26 @@ body {
 
 .app__actions {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 10px;
   flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .app__header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .app__brand {
+    width: 100%;
+  }
+
+  .app__actions {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 /* Respeta la preferencia de sistema "reducir movimiento" */

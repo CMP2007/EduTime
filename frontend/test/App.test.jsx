@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../src/App.jsx';
 import { DataRefreshProvider } from '../src/context/DataRefreshContext.jsx';
+import { STORAGE_KEY } from '../src/live/liveTimerStorage.js';
 
 const { sessionsApiMock, statsApiMock, themesApiMock } = vi.hoisted(() => ({
   sessionsApiMock: { list: vi.fn(), create: vi.fn(), update: vi.fn(), remove: vi.fn() },
@@ -472,5 +473,67 @@ describe('App · guardado de clases', () => {
 
     expect(await screen.findByRole('status')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('No se pudo eliminar la clase.');
+  });
+});
+
+
+describe('App · cronómetro en vivo (spec 011)', () => {
+  beforeEach(() => {
+    sessionsApiMock.list.mockReset();
+    sessionsApiMock.remove.mockReset();
+    statsApiMock.get.mockReset();
+    themesApiMock.list.mockReset();
+    sessionsApiMock.list.mockResolvedValue([session]);
+    statsApiMock.get.mockRejectedValue(new Error('Backend caído'));
+    themesApiMock.list.mockResolvedValue([
+      { id: 'theme-1', name: 'Matemáticas', sessionCount: 1 },
+    ]);
+  });
+
+  function renderApp() {
+    return render(
+      <DataRefreshProvider>
+        <App />
+      </DataRefreshProvider>,
+    );
+  }
+
+  it('muestra el botón de inicio sin cronómetro activo y las pestañas dentro de la cabecera', () => {
+    renderApp();
+
+    const banner = screen.getByRole('banner');
+    expect(within(banner).getByRole('tablist')).toBeTruthy();
+    const actionsMain = document.querySelector('.app__actions-main');
+    expect(
+      within(actionsMain).getByRole('button', { name: /Nueva clase/ }),
+    ).toBeTruthy();
+    expect(
+      within(actionsMain).getByRole('button', { name: 'Registrar clase en vivo' }),
+    ).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Cronómetro de clase en vivo' })).toBeNull();
+  });
+
+  it('con un cronómetro guardado muestra la tarjeta fuera de las acciones y oculta el botón de inicio', () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        version: 1,
+        themeId: 'theme-1',
+        notes: '',
+        startedOn: '2026-12-03',
+        status: 'paused',
+        accumulatedSeconds: 900,
+      }),
+    );
+
+    renderApp();
+
+    const card = screen.getByRole('region', { name: 'Cronómetro de clase en vivo' });
+    expect(card).toBeTruthy();
+    expect(card.closest('.app__actions-main')).toBeNull();
+    expect(screen.getByRole('banner').contains(card)).toBe(false);
+    expect(document.querySelector('.app').classList.contains('app--live-timer')).toBe(true);
+    expect(screen.getByRole('timer').textContent).toBe('00:15:00');
+    expect(screen.queryByRole('button', { name: 'Registrar clase en vivo' })).toBeNull();
   });
 });

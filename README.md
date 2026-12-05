@@ -16,6 +16,11 @@ Aplicación para el **control de tus horas de estudio**.
   Antes de guardar, el formulario comprueba la duración con las mismas reglas del servidor (entre
   15 minutos y 23:59) y anuncia el error asociado al campo que hay que corregir, sin perder el
   resto de lo escrito.
+- **Cronómetro de clases en vivo**: desde «Registrar clase en vivo» se elige la temática y una nota
+  opcional; un panel flotante junto a la cabecera cuenta el tiempo, se puede pausar, reanudar,
+  descartar con confirmación o finalizar para revisar y guardar la clase. Sigue contando al cambiar
+  de pestaña y se restaura en pausa al recargar. No crea ninguna clase hasta confirmar el formulario
+  final y no envía el cronómetro al servidor.
 - Al eliminar una temática con clases se pregunta si reasignarlas a otra temática o eliminarlas junto
   con ella.
 - **Inicio**: meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap).
@@ -51,6 +56,35 @@ Aplicación para el **control de tus horas de estudio**.
 - La **fecha** debe ser una fecha real en formato `YYYY-MM-DD`, entre `1990-01-01` y
   `9999-12-31`; se rechaza con `400` si no lo es (no se recorta la entrada del usuario).
 - `notes` es opcional, máx. 500.
+
+### Cronómetro de clases en vivo
+
+- Mide **tiempo real acumulado**: las pausas no cuentan y el tiempo se recalcula desde la hora del
+  sistema, así que el frenado de una pestaña oculta no provoca deriva.
+- La **duración propuesta** es el tiempo acumulado **redondeado al minuto más cercano** (14:29 → 14;
+  14:30 → 15). Para finalizar hacen falta **15 minutos o más**; el máximo es **23:59** (1439 min), y
+  al alcanzarlo el cronómetro se detiene, avisa y solo permite finalizar o descartar.
+- Mientras hay un cronómetro activo solo puede haber uno; el botón de inicio desaparece y no se
+  guarda ninguna clase hasta confirmar el formulario final. La temática, la fecha (la del inicio,
+  aunque la clase cruce la medianoche) y la nota son editables; la duración no.
+- La tarjeta es un **panel flotante apaisado**: en escritorio queda fijo arriba a la derecha y en
+  móvil anclado abajo a todo lo ancho. Su aparición, expansión y cierre no mueven la cabecera, las
+  pestañas ni el contenido. Contraída muestra el estado a la izquierda y el tema con el reloj a la
+  derecha; al expandirse conserva esa distribución y añade los botones en una fila al pie.
+- Se expande y contrae al pulsar cualquier zona de la tarjeta salvo sus controles, y se recoge sola
+  cuando el foco sale de ella (salvo mientras el formulario final o la confirmación de descarte están
+  abiertos). El botón de expansión mantiene el teclado y `aria-expanded`.
+- El **umbral** se comunica así: con menos de 15 minutos se muestra «Menos de 15 min» encima del
+  estado; con duración válida no hay texto ni símbolo, solo el **color verde** de la tarjeta.
+- El estado (temática, nota, fecha de inicio, tiempo acumulado y si estaba en marcha o en pausa) se
+  guarda **solo en `localStorage` del navegador de ese equipo**, nunca en la API. Se actualiza cada
+  segundo con la página visible y se intenta cada minuto con la página oculta; también al iniciar,
+  pausar, reanudar, detenerse, abrir sus diálogos y al ocultar, congelar o cerrar la página. El
+  navegador puede espaciar el guardado en segundo plano, así que la pérdida esperada es como máximo
+  el último segundo visible o el último minuto oculto.
+- Al recargar se restaura **siempre en pausa** (nunca se reanuda solo) con el último tiempo guardado.
+  Un estado corrupto o inválido se descarta y no muestra tarjeta. No hay servidor, sincronización
+  entre dispositivos ni entre pestañas del mismo navegador.
 
 ## Modelo (resumen)
 

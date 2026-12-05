@@ -326,3 +326,76 @@ describe('notas y alineación de la fila (RF-9, RF-16, RF-19 y RF-20)', () => {
     expect(ruleBody(media, '.session')).toContain('align-items: stretch');
   });
 });
+
+describe('cronómetro en vivo (spec 011)', () => {
+  it('usa dígitos monoespaciados y tabulares sin fuentes externas', () => {
+    const live = cssSource('live.css');
+    const clock = ruleBody(live, '.live-timer__clock');
+
+    expect(clock).toContain('font-variant-numeric: tabular-nums');
+    expect(clock).toContain('monospace');
+    expect(styles).not.toContain('@font-face');
+    expect(styles).not.toMatch(/fonts\.googleapis|https?:\/\//);
+  });
+
+  it('define el verde suave y el ancho de la tarjeta en los tokens y los usa', () => {
+    const live = cssSource('live.css');
+
+    expect(rootMatch[1]).toContain('--success-soft:');
+    expect(rootMatch[1]).toContain('--success-border:');
+    expect(rootMatch[1]).toContain('--live-timer-width: 360px');
+    expect(ruleBody(live, '.live-timer--ready')).toContain('var(--success-soft)');
+    expect(ruleBody(live, '.live-timer--below-min')).toContain('var(--danger-soft)');
+    expect(ruleBody(live, '.live-timer')).toContain('var(--live-timer-width)');
+  });
+
+  it('mantiene las pestañas en la columna de marca y la tarjeta fuera del flujo', () => {
+    const base = cssSource('base.css');
+    const live = cssSource('live.css');
+
+    expect(ruleBody(base, '.app__header')).toContain('display: flex');
+    expect(ruleBody(base, '.app__brand')).toContain('flex-direction: column');
+    expect(ruleBody(base, '.app__brand .tabs')).toContain('margin-top: 20px');
+    expect(ruleBody(live, '.live-timer')).toContain('position: fixed');
+    expect(ruleBody(live, '.app__actions-main')).toContain(
+      'calc(var(--button-min-height) * 2 + 10px)',
+    );
+  });
+
+  it('coloca el estado a la izquierda y el tema y el reloj a la derecha', () => {
+    const live = cssSource('live.css');
+
+    expect(ruleBody(live, '.live-timer__main')).toContain('display: flex');
+    expect(ruleBody(live, '.live-timer__side')).toContain('flex-direction: column');
+    expect(ruleBody(live, '.live-timer__toggle')).toContain('align-items: flex-end');
+  });
+
+  it('anima la tarjeta completa y respeta la preferencia de movimiento reducido', () => {
+    const live = cssSource('live.css');
+
+    expect(live).toContain('@keyframes live-timer-expand');
+    expect(live).toContain('@keyframes live-timer-collapse');
+    expect(live).toContain('.live-timer--expanded');
+    expect(styles).toContain('prefers-reduced-motion: reduce');
+  });
+
+  it('carga live.css antes de utilities.css', () => {
+    const imports = importedFiles(readFileSync(indexPath, 'utf8'));
+
+    expect(imports).toContain('live.css');
+    expect(imports.indexOf('live.css')).toBeLessThan(imports.indexOf('utilities.css'));
+  });
+
+  it('apila la cabecera y la tarjeta a 375 px sin perder el panel', () => {
+    const base = cssSource('base.css');
+    const live = cssSource('live.css');
+    const baseMedia = base.slice(base.indexOf('@media (max-width: 560px)'));
+    const liveMedia = live.slice(live.indexOf('@media (max-width: 560px)'));
+
+    expect(ruleBody(baseMedia, '.app__header')).toContain('flex-direction: column');
+    expect(ruleBody(baseMedia, '.app__actions')).toContain('flex-direction: column');
+    expect(ruleBody(liveMedia, '.live-timer')).toContain('bottom');
+    expect(ruleBody(liveMedia, '.live-timer')).toContain('left');
+    expect(ruleBody(liveMedia, '.app--live-timer')).toContain('padding-bottom');
+  });
+});

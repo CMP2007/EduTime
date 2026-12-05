@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ConfirmDialog from './components/ConfirmDialog.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import StatusNotice from './components/StatusNotice.jsx';
 import Tabs from './components/Tabs.jsx';
+import LiveSessionStartForm from './live/LiveSessionStartForm.jsx';
+import LiveTimerCard from './live/LiveTimerCard.jsx';
+import { useLiveTimer } from './live/useLiveTimer.js';
 import { TABS } from './navigation/tabs.js';
 import { useTabRoute } from './navigation/useTabRoute.js';
 import SeedPrompt from './seed/SeedPrompt.jsx';
@@ -13,6 +16,9 @@ import { useSessionMutations } from './sessions/useSessionMutations.js';
 import StatsDashboard from './stats/StatsDashboard.jsx';
 import StatsPanel from './stats/StatsPanel.jsx';
 import ThemesDialog from './themes/ThemesDialog.jsx';
+
+const DISCARD_MESSAGE =
+  'Se perderá el tiempo registrado y no se guardará ninguna clase. Esta acción no se puede deshacer.';
 
 function App() {
   const { tab, selectTab } = useTabRoute();
@@ -25,17 +31,50 @@ function App() {
     error: mutationError,
     clearError,
   } = useSessionMutations();
+  const {
+    timer,
+    displaySeconds,
+    dialog,
+    draft,
+    restoreNotice,
+    maxNotice,
+    minimumNotice,
+    storageWarning,
+    start,
+    pause,
+    resume,
+    requestFinalize,
+    requestDiscard,
+    cancelDialog,
+    confirmDiscard,
+    completeFinalize,
+  } = useLiveTimer();
   const [formState, setFormState] = useState({ open: false, session: null });
   const [toDelete, setToDelete] = useState(null);
   const [themesOpen, setThemesOpen] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
+  const startButtonRef = useRef(null);
+  const wasActiveRef = useRef(Boolean(timer));
 
-  // Cambiar de pestaña (incluido Atrás/Adelante) cierra los diálogos abiertos.
+  // Cambiar de pestaña (incluido Atrás/Adelante) cierra los diálogos abiertos,
+  // también los del cronómetro, que vuelve a su estado anterior.
   useEffect(() => {
     setFormState({ open: false, session: null });
     setToDelete(null);
     setThemesOpen(false);
+    setStartOpen(false);
+    cancelDialog();
     clearError();
-  }, [tab, clearError]);
+  }, [tab, cancelDialog, clearError]);
+
+  // El botón que abrió el modal desaparece con la tarjeta; al terminar el
+  // cronómetro el foco vuelve al botón de inicio que reaparece.
+  useEffect(() => {
+    if (wasActiveRef.current && !timer) {
+      startButtonRef.current?.focus();
+    }
+    wasActiveRef.current = Boolean(timer);
+  }, [timer]);
 
   function openCreate() {
     clearError();
@@ -76,29 +115,73 @@ function App() {
     if (await removeSession(toDelete.id)) closeDeleteDialog();
   }
 
+  function handleStartLive(payload) {
+    start(payload);
+    setStartOpen(false);
+  }
+
+  async function handleFinalSubmit(payload) {
+    await createSession(payload);
+    completeFinalize();
+  }
+
+  function closeFinalDialog() {
+    clearError();
+    cancelDialog();
+  }
+
+  const liveDialogOpen = dialog !== null || startOpen;
+
   return (
-    <div className="app">
+    <div className={`app${timer ? ' app--live-timer' : ''}`}>
       <header className="app__header">
-        <div>
+        <div className="app__brand">
           <h1 className="app__title">StudyTrack</h1>
           <p className="app__subtitle">Control de tus horas de estudio</p>
+          <Tabs tabs={TABS} active={tab} onChange={selectTab} />
         </div>
         <div className="app__actions">
           <button type="button" className="button button--ghost" onClick={() => setThemesOpen(true)}>
             Temáticas
           </button>
-          <button type="button" className="button button--primary" onClick={openCreate}>
-            + Nueva clase
-          </button>
+          <div className="app__actions-main">
+            <button type="button" className="button button--primary" onClick={openCreate}>
+              + Nueva clase
+            </button>
+            {!timer && (
+              <button
+                ref={startButtonRef}
+                type="button"
+                className="button button--ghost live-start"
+                onClick={() => setStartOpen(true)}
+              >
+                Registrar clase en vivo
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
-      <Tabs tabs={TABS} active={tab} onChange={selectTab} />
+      {timer && (
+        <LiveTimerCard
+          timer={timer}
+          displaySeconds={displaySeconds}
+          restoreNotice={restoreNotice}
+          maxNotice={maxNotice}
+          minimumNotice={minimumNotice}
+          storageWarning={storageWarning}
+          keepExpanded={dialog !== null}
+          onPause={pause}
+          onResume={resume}
+          onRequestDiscard={requestDiscard}
+          onRequestFinalize={requestFinalize}
+        />
+      )}
 
       <main className="app__content" tabIndex={-1}>
         {/* Si una escritura falla tras cerrarse su diálogo por navegación, el
             error se anuncia aquí; con un diálogo abierto no se duplica. */}
-        {mutationError && !formState.open && !toDelete && !themesOpen && (
+        {mutationError && !formState.open && !toDelete && !themesOpen && !liveDialogOpen && (
           <StatusNotice>{mutationError}</StatusNotice>
         )}
         {/* key={tab} reinicia el límite de error al cambiar de pestaña */}
@@ -109,11 +192,28 @@ function App() {
         </ErrorBoundary>
       </main>
 
+      <LiveSessionStartForm
+        open={startOpen}
+        onClose={() => setStartOpen(false)}
+        onStart={handleStartLive}
+      />
+
       <SessionForm
         open={formState.open}
         session={formState.session}
         onClose={closeForm}
         onSubmit={handleSubmit}
+        saving={saving}
+      />
+
+      <SessionForm
+        open={dialog === 'final'}
+        session={null}
+        initialValues={draft}
+        durationLocked
+        title="Finalizar clase"
+        onClose={closeFinalDialog}
+        onSubmit={handleFinalSubmit}
         saving={saving}
       />
 
@@ -125,6 +225,16 @@ function App() {
         onCancel={closeDeleteDialog}
         error={mutationError}
         busy={deleting}
+      />
+
+      <ConfirmDialog
+        open={dialog === 'discard'}
+        title="Descartar la clase en vivo"
+        message={DISCARD_MESSAGE}
+        confirmLabel="Descartar"
+        cancelLabel="Seguir con la clase"
+        onConfirm={confirmDiscard}
+        onCancel={cancelDialog}
       />
 
       <SeedPrompt />

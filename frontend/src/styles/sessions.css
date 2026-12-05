@@ -178,3 +178,9 @@
     flex: 1;
   }
 }
+
+/* Duración de solo lectura en el formulario final del cronómetro. */
+.duration__locked {
+  margin: 0;
+  font-weight: 600;
+}

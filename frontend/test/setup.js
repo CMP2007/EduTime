@@ -7,4 +7,7 @@ afterEach(() => {
   cleanup();
   // El hash de un test no debe contaminar la pestaña inicial del siguiente.
   window.history.replaceState(null, '', '/');
+  // El cronómetro persiste en localStorage; sin limpiarlo contaminaría el
+  // siguiente test con una tarjeta restaurada.
+  window.localStorage.clear();
 });

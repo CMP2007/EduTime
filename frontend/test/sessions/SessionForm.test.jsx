@@ -665,3 +665,90 @@ describe('SessionForm · alta inline (T18)', () => {
     expect(screen.queryByRole('dialog', { name: 'Temáticas creadas' })).toBeNull();
   });
 });
+
+describe('SessionForm · formulario final del cronómetro (T5)', () => {
+  const draft = {
+    themeId: 'theme-2',
+    date: '2026-12-03',
+    durationMinutes: 95,
+    notes: 'Clase en vivo',
+  };
+
+  function renderFinalForm(props = {}) {
+    return renderReadyForm({
+      initialValues: draft,
+      durationLocked: true,
+      title: 'Finalizar clase',
+      ...props,
+    });
+  }
+
+  it('precarga el borrador y muestra la duración como texto no editable', async () => {
+    await renderFinalForm();
+
+    expect(screen.getByRole('dialog', { name: 'Finalizar clase' })).toBeTruthy();
+    expect(screen.getByLabelText('Temática').value).toBe('theme-2');
+    expect(screen.getByLabelText('Fecha').value).toBe('2026-12-03');
+    expect(screen.getByLabelText(/Observaciones/).value).toBe('Clase en vivo');
+    expect(screen.getByText('1h 35m')).toBeTruthy();
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    expect(screen.queryByLabelText('horas')).toBeNull();
+  });
+
+  it('envía el mismo contrato con las horas y minutos derivados', async () => {
+    const { onSubmit } = await renderFinalForm();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        themeId: 'theme-2',
+        date: '2026-12-03',
+        hours: 1,
+        minutes: 35,
+        notes: 'Clase en vivo',
+      }),
+    );
+  });
+
+  it('permite cambiar la temática, la fecha y la nota antes de guardar', async () => {
+    const { onSubmit } = await renderFinalForm();
+
+    fireEvent.change(screen.getByLabelText('Temática'), { target: { value: 'theme-1' } });
+    fireEvent.change(screen.getByLabelText('Fecha'), { target: { value: '2026-12-04' } });
+    fireEvent.change(screen.getByLabelText(/Observaciones/), {
+      target: { value: '  Nota corregida  ' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    await waitFor(() =>
+      expect(onSubmit).toHaveBeenCalledWith({
+        themeId: 'theme-1',
+        date: '2026-12-04',
+        hours: 1,
+        minutes: 35,
+        notes: 'Nota corregida',
+      }),
+    );
+  });
+
+  it('aplica la validación de temática del formulario manual', async () => {
+    const { onSubmit } = await renderFinalForm();
+
+    fireEvent.change(screen.getByLabelText('Temática'), { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(screen.getByText('La temática es obligatoria.')).toBeTruthy();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('mantiene el formulario abierto con el error si el guardado falla', async () => {
+    const onSubmit = vi.fn().mockRejectedValue(new Error('No se pudo guardar la clase.'));
+    await renderFinalForm({ onSubmit });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
+
+    expect(await screen.findByText('No se pudo guardar la clase.')).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Finalizar clase' })).toBeTruthy();
+  });
+});
