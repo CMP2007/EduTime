@@ -110,10 +110,15 @@ function expectSameLayout(actual, expected) {
 
 test('mantiene el layout estable y la tarjeta compacta a 900 px y 375 px', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 800 });
+  // Sin animación la tarjeta se mide en su posición final, sin transformaciones.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openApp(page);
   await createTheme(page, 'Historia');
 
   const before = await measureLayout(page);
+  const startButton = await page
+    .getByRole('button', { name: 'Registrar clase en vivo' })
+    .boundingBox();
   await startLiveTimer(page, { themeName: 'Historia' });
 
   const card = page.getByRole('region', { name: 'Cronómetro de clase en vivo' });
@@ -121,6 +126,11 @@ test('mantiene el layout estable y la tarjeta compacta a 900 px y 375 px', async
   expectSameLayout(afterStart, before);
 
   const collapsed = await card.boundingBox();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(Math.abs(collapsed.y - startButton.y)).toBeLessThanOrEqual(1);
+  expect(
+    Math.abs(collapsed.x + collapsed.width - (startButton.x + startButton.width)),
+  ).toBeLessThanOrEqual(1);
   expect(collapsed.width).toBeGreaterThan(330);
   expect(collapsed.width).toBeLessThan(390);
   expect(collapsed.height).toBeLessThanOrEqual(96);
@@ -133,6 +143,8 @@ test('mantiene el layout estable y la tarjeta compacta a 900 px y 375 px', async
   expect(expanded.height).toBeLessThanOrEqual(140);
   expect(expanded.height).toBeGreaterThan(collapsed.height);
   expect(expanded.width).toBeGreaterThan(expanded.height);
+  expect(Math.abs(expanded.y - collapsed.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(expanded.x - collapsed.x)).toBeLessThanOrEqual(1);
   expectSameLayout(await measureLayout(page), afterStart);
 
   // Al mover el foco fuera, la tarjeta se contrae sin mover el resto.
@@ -142,7 +154,21 @@ test('mantiene el layout estable y la tarjeta compacta a 900 px y 375 px', async
   ).toBeVisible();
   expectSameLayout(await measureLayout(page), afterStart);
 
+  // La tarjeta queda anclada al documento: al hacer scroll se desplaza con la
+  // página en vez de seguir al usuario.
+  await page.addStyleTag({ content: 'body { min-height: 3000px; }' });
+  await page.evaluate(() => window.scrollTo(0, 400));
+  const scrolled = await page.evaluate(() => {
+    const box = document.querySelector('.live-timer').getBoundingClientRect();
+    return { x: box.x, y: box.y };
+  });
+  expect(Math.abs(scrolled.y - (collapsed.y - 400))).toBeLessThanOrEqual(1);
+  expect(Math.abs(scrolled.x - collapsed.x)).toBeLessThanOrEqual(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
+
   await page.setViewportSize({ width: 375, height: 800 });
+  // Espera a que la media query móvil sustituya el ancho de escritorio.
+  await expect.poll(async () => (await card.boundingBox()).width).toBeLessThan(360);
   const mobile = await card.boundingBox();
   const tabs = await page.getByRole('tablist').boundingBox();
 

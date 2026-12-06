@@ -1,7 +1,7 @@
 # Spec 011 — Cronómetro para clases en vivo
 
 > Origen: petición
-> Estado: aprobada (2026-12-03, revisada 2026-12-05)
+> Estado: aprobada (2026-12-03, revisada 2026-12-05 y 2026-12-06)
 
 ## Contexto y objetivo
 
@@ -10,6 +10,8 @@ Hoy una clase se registra a mano: se elige la temática, se indica la fecha y se
 Esta funcionalidad añade un cronómetro para medir una clase mientras ocurre. El estudiante inicia el cronómetro con la temática y una nota, puede pausarlo y reanudarlo, descartarlo con confirmación o finalizarlo para convertir el tiempo medido en una clase normal. El cronómetro convive con el resto de la aplicación, sigue contando al cambiar de pestaña y se conserva si se recarga la página, restaurándose siempre sin contar.
 
 El 2026-12-05 se ajusta la presentación: el botón de inicio no debe alterar la separación entre el subtítulo y las pestañas, la tarjeta pasa a ser un panel flotante apaisado y compacto que no desplaza el resto de la interfaz, con el estado a la izquierda y el nombre y el reloj a la derecha, sin ✓ cuando la duración es válida (basta el color) y con cierre automático al perder el foco.
+
+El 2026-12-06 se afina el anclaje: la tarjeta ocupa el hueco del botón de inicio en el documento (`position: absolute`, fuera del flujo) y se desplaza con la página al hacer scroll en vez de acompañar al usuario; sus controles se compactan para que la tarjeta abierta no tape el filtro de fecha.
 
 ## Usuarios / actores
 
@@ -33,7 +35,7 @@ El 2026-12-05 se ajusta la presentación: el botón de inicio no debe alterar la
 - **Formulario inicial**: formulario para empezar el cronómetro; solo pide temática y nota opcional, sin fecha ni duración.
 - **Formulario final**: formulario completo para guardar la clase medida; muestra la temática, la fecha, la duración y la nota. La temática, la fecha y la nota son editables; la duración es de solo lectura porque la dicta el cronómetro.
 - **Tarjeta del cronómetro**: panel flotante que sustituye funcionalmente al botón de inicio mientras hay un cronómetro activo; muestra el nombre vigente de la temática, el tiempo acumulado y el estado. Es apaisada: el nombre y el reloj van a la derecha y el estado a la izquierda. No ocupa espacio en el flujo de la cabecera ni del contenido.
-- **Panel flotante**: contenedor fijo respecto a la ventana que no altera la posición de la cabecera, las pestañas ni el contenido. En escritorio se ancla arriba a la derecha; en móvil, abajo y a lo ancho.
+- **Panel flotante**: contenedor fuera del flujo que no altera la posición de la cabecera, las pestañas ni el contenido. En escritorio se ancla al hueco del botón de inicio sobre el documento y se desplaza con la página al hacer scroll; en móvil se muestra abajo y a lo ancho.
 - **Estado anterior**: estado del cronómetro justo antes de abrir uno de sus diálogos (en marcha, en pausa o detenido). Sirve para reanudar o mantener la pausa si el diálogo se cancela.
 
 ## Requisitos funcionales (EARS)
@@ -74,7 +76,7 @@ El 2026-12-05 se ajusta la presentación: el botón de inicio no debe alterar la
 
 - **Accesibilidad**: la tarjeta se puede expandir y contraer con teclado y expone su estado; los botones tienen nombres accesibles; los cambios de estado y los avisos se anuncian con texto; el umbral inválido añade el texto «Menos de 15 min» y el válido se distingue por el color verde; el incremento del tiempo cada segundo no se anuncia de forma continua. La tarjeta se contrae al salir el foco y permanece expandida mientras está abierto el formulario final o la confirmación de descarte. Al abrir el formulario inicial, el foco se coloca en el primer control útil; al cancelarlo, vuelve al botón «Registrar clase en vivo». Al abrir el formulario final o la confirmación de descarte, el foco se coloca en el primer control útil y, al cancelar, vuelve al control de la tarjeta que lo abrió. Al guardar correctamente o al confirmar el descarte, el foco pasa al botón «Registrar clase en vivo» que reaparece.
 - **Presentación**: los dígitos del cronómetro usan números monoespaciados y tabulares con aspecto digital, sin fuentes externas, con contraste suficiente y legibilidad a 375 px. La tarjeta es apaisada, más ancha que alta: ocupa un ancho equivalente al de la fila de acciones de la cabecera (Temáticas + Nueva clase) en escritorio, con una tolerancia de 20 px. El nombre y el reloj van a la derecha y el estado a la izquierda; al expandir se conserva esa disposición y los botones quedan en una fila al pie. Contraída no supera 96 px de alto y expandida no supera 140 px, incluido el texto «Menos de 15 min» y sin contar los avisos de restauración, máximo, mínimo, almacenamiento o temática eliminada. La expansión y la contracción animan el contenedor completo y respetan `prefers-reduced-motion`.
-- **Móvil**: la cabecera, la tarjeta y el formulario se adaptan a 375 px sin scroll horizontal. El panel flotante se ancla abajo y ocupa el ancho disponible menos el margen lateral; no tapa el botón «Registrar clase en vivo» ni las pestañas y no impide acceder al contenido.
+- **Móvil**: la cabecera, la tarjeta y el formulario se adaptan a 375 px sin scroll horizontal. El panel flotante se muestra abajo y ocupa el ancho disponible menos el margen lateral; no tapa el botón «Registrar clase en vivo» ni las pestañas y no impide acceder al contenido.
 - **Rendimiento**: la actualización visual ocurre una vez por segundo y el guardado periódico cada segundo mientras está en marcha y la página está visible; con la página oculta, el guardado se intenta cada minuto. El guardado es pequeño y el cronómetro debe ser ligero: no debe afectar de forma perceptible al rendimiento del equipo ni a la capacidad de trabajar en otras pestañas. No se fija un umbral numérico adicional y se comprueba manualmente.
 - **Idioma**: todos los textos de interfaz, avisos y errores están en español.
 - **Privacidad y datos**: el estado del cronómetro se conserva solo en el almacenamiento del navegador del mismo equipo; no se envía al servidor ni se guarda como clase hasta confirmar el formulario final.
@@ -100,12 +102,13 @@ El 2026-12-05 se ajusta la presentación: el botón de inicio no debe alterar la
 - El estado guardado tiene menos de 15 minutos: no es inválido; se restaura y la tarjeta muestra el tratamiento rojo hasta alcanzar el mínimo.
 - Se activan los controles de la tarjeta: la activación de un botón no contrae la tarjeta.
 - Se inicia, pausa, expande o contrae el cronómetro: la cabecera, las pestañas y el contenido no se mueven.
+- Se hace scroll con la tarjeta visible: la tarjeta se desplaza con la página y no acompaña al usuario, sin alterar la posición de la cabecera, las pestañas ni el contenido.
 - Se pulsa el estado, el umbral o una zona vacía de la tarjeta: se expande o contrae; se pulsa un control: no cambia.
 - La tarjeta está expandida y el foco sale de ella: se contrae; si está abierto el formulario final o la confirmación de descarte, no se contrae.
 - La tarjeta expandida mantiene el nombre y el reloj a la derecha, el estado a la izquierda y los botones al pie.
 - La duración es válida: no aparece ningún texto ni símbolo adicional; el color verde de la tarjeta es el aviso.
 - La duración no llega al mínimo: «Menos de 15 min» aparece encima del estado y a la izquierda.
-- A 375 px la tarjeta flotante se ancla abajo, no provoca scroll horizontal y deja accesibles el botón de inicio y las pestañas.
+- A 375 px la tarjeta flotante se muestra abajo, no provoca scroll horizontal y deja accesibles el botón de inicio y las pestañas.
 - Se prefiere reducir movimiento: la animación de apertura no se percibe.
 - Se cambia de pestaña durante la clase: el cronómetro sigue contando y la tarjeta sigue visible en el panel flotante.
 - Se abre el formulario manual de clase, la gestión de temáticas o una confirmación de borrado: el cronómetro no se pausa.

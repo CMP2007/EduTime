@@ -51,6 +51,7 @@
   --app-max-width: 1040px;
   --app-gutter: 32px;
   --live-timer-width: 360px;
+  --live-timer-button-height: 36px;
   --progress-height: 10px;
   --subject-track-height: 8px;
   --heatmap-cell-size: 14px;

@@ -67,10 +67,13 @@ Aplicación para el **control de tus horas de estudio**.
 - Mientras hay un cronómetro activo solo puede haber uno; el botón de inicio desaparece y no se
   guarda ninguna clase hasta confirmar el formulario final. La temática, la fecha (la del inicio,
   aunque la clase cruce la medianoche) y la nota son editables; la duración no.
-- La tarjeta es un **panel flotante apaisado**: en escritorio queda fijo arriba a la derecha y en
-  móvil anclado abajo a todo lo ancho. Su aparición, expansión y cierre no mueven la cabecera, las
-  pestañas ni el contenido. Contraída muestra el estado a la izquierda y el tema con el reloj a la
-  derecha; al expandirse conserva esa distribución y añade los botones en una fila al pie.
+- La tarjeta es un **panel flotante apaisado**: en escritorio ocupa el mismo hueco que el botón de
+  inicio (borde superior y derecho alineados), pero fuera del flujo y anclada a esa posición del
+  documento, así que se desplaza con la página al hacer scroll en vez de acompañar al usuario;
+  en móvil se muestra abajo a todo lo ancho. Su aparición, expansión y cierre no mueven la
+  cabecera, las pestañas ni el contenido. Contraída muestra el estado a la izquierda y el tema con
+  el reloj a la derecha; al expandirse conserva esa distribución y añade los botones en una fila al
+  pie.
 - Se expande y contrae al pulsar cualquier zona de la tarjeta salvo sus controles, y se recoge sola
   cuando el foco sale de ella (salvo mientras el formulario final o la confirmación de descarte están
   abiertos). El botón de expansión mantiene el teclado y `aria-expanded`.

@@ -1,7 +1,7 @@
 # Tasks 011 — Cronómetro para clases en vivo
 
 > Spec: `specs/011-cronometro-clase-en-vivo/spec.md` · Plan: `specs/011-cronometro-clase-en-vivo/plan.md`
-> Estado: completada (2026-12-05)
+> Estado: completada (2026-12-05, revisada 2026-12-06)
 
 Cada tarea es un cambio pequeño y verificable. El campo «Test» indica qué prueba debe existir
 antes de dar la tarea por hecha; si el test no falla sin el cambio (rojo), la tarea no está
@@ -172,12 +172,12 @@ terminada. La mutación por reversión se comprueba en la verificación detallad
 
 ## T12 — Tarjeta flotante, compacta y animada
 
-- [x] Sacar `LiveTimerCard` de `.app__actions-main` y renderizarla como panel flotante; en escritorio fija arriba a la derecha y en móvil abajo a lo ancho, con `z-index` por debajo de los modales.
+- [x] Sacar `LiveTimerCard` de `.app__actions-main` y renderizarla como panel flotante; en escritorio anclada al hueco del botón de inicio y en móvil abajo a lo ancho, con `z-index` por debajo de los modales.
 - [x] Compactar la tarjeta con la rejilla apaisada de `live.css`: ancho `--live-timer-width`, estado a la izquierda, nombre y reloj a la derecha, aviso de umbral solo si es inválido, sin texto ni símbolo cuando es válida, altura ≤ 96 px contraída y ≤ 140 px expandida.
 - [x] Añadir la animación de apertura/cierre del contenedor y el espacio inferior de `.app--live-timer` en móvil.
 - [x] Escribir primero los tests de `styles.test.js` y `LiveTimerCard.test.jsx` (clases, estructura apaisada y umbral) y el E2E de medidas/estabilidad; el test falla si la tarjeta vuelve al flujo, deja de ser apaisada o supera las alturas.
 - Test: RF-4, RF-30, RF-29 y NFR de presentación/móvil.
-- Hecho cuando: iniciar, expandir y contraer no mueven cabecera, pestañas ni contenido; a 375 px no hay scroll horizontal y la tarjeta se ancla abajo.
+- Hecho cuando: iniciar, expandir y contraer no mueven cabecera, pestañas ni contenido; a 375 px no hay scroll horizontal y la tarjeta se muestra abajo.
 
 ## T13 — Interacción de toda la tarjeta
 
@@ -203,10 +203,19 @@ terminada. La mutación por reversión se comprueba en la verificación detallad
 - [x] Escribir primero las comprobaciones de `styles.test.js` y el E2E a 1280 px: borde derecho del panel contra borde izquierdo de acciones, panel dentro de la cabecera expandido y sin invadir las pestañas.
 - Test: RF-30 y NFR de presentación.
 - Hecho cuando: a 1280 px el panel ocupa el hueco entre pestañas y acciones y cabe expandido en la cabecera; a 900 px y 375 px no hay regresiones.
+- Nota: el anclaje a `--app-actions-width` a 1280 px queda sustituido por el anclaje al hueco del botón de inicio y al documento (T16).
+
+## T16 — Anclaje al documento y tarjeta abierta compacta (2026-12-06)
+
+- [x] Cambiar `.live-timer` de `position: fixed` a `position: absolute` sobre el documento, manteniendo las coordenadas de `anchorPosition.js`/`useAnchoredPosition.js`: la tarjeta sigue fuera del flujo, pero se desplaza con la página al hacer scroll.
+- [x] Compactar los controles con `--live-timer-button-height: 36px`, quitar el margen superior y ocultar el bloque de avisos vacío, para que la tarjeta abierta no tape el filtro de fecha a 900 px.
+- [x] Actualizar el E2E de scroll (la tarjeta se desplaza con la página) y las guardas de `styles.test.js`.
+- Test: RF-30 y NFR de presentación.
+- Hecho cuando: `npm test`, `npm run lint` y `npm run test:e2e` en verde; la tarjeta abierta termina por encima del contenido a 900 px.
 
 ## Orden y dependencias
 
-T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10. Delta visual: T11 → T12 → T13 → T14 → T15.
+T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10. Delta visual: T11 → T12 → T13 → T14 → T15. Ajuste de anclaje: T16.
 
 T1 es la base pura de todo: T2 y T3 no pueden empezar sin el dominio y la persistencia. T2 y T3
 comparten `useLiveTimer.js`: T3 añade restauración y visibilidad sobre la máquina de T2. T4, T5 y
@@ -214,3 +223,5 @@ T6 son componentes independientes que dependen de T1–T3 para sus contratos. T7
 de T6. T8 integra T4, T5 y T6 y es requisito de T9. T10 cierra cuando la suite completa es estable.
 En el delta visual, T11 fija la cabecera antes de sacar la tarjeta del flujo; T12 la compacta y la
 anima; T13 ajusta la interacción y los textos; T14 cierra con E2E, documentación y puerta de calidad.
+T16 sustituye el anclaje fijo por el anclaje al documento y compacta los controles para no tapar el
+filtro de fecha.

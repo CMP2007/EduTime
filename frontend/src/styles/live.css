@@ -16,14 +16,22 @@
   width: 100%;
 }
 
+.live-start-anchor {
+  flex: 1;
+  width: 100%;
+  min-height: var(--button-min-height);
+}
+
 .live-timer {
-  position: fixed;
-  top: calc(var(--app-gutter) + 104px);
+  /* Fuera del flujo, pero anclada al documento: el scroll la desplaza con la página. */
+  position: absolute;
+  top: var(--live-timer-top, calc(var(--app-gutter) + var(--button-min-height) + 10px));
+  left: var(--live-timer-left, auto);
   right: var(--app-gutter);
   z-index: 40;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   width: var(--live-timer-width);
   min-width: 0;
   padding: 10px 14px;
@@ -34,9 +42,7 @@
   animation: live-timer-collapse 0.16s ease-out;
 }
 
-.live-timer:focus {
-  outline: none;
-}
+.live-timer:focus { outline: none; }
 
 .live-timer--expanded {
   animation-name: live-timer-expand;
@@ -118,18 +124,18 @@
   font-weight: 600;
 }
 
-.live-timer__status {
-  color: var(--text-soft);
-}
+.live-timer__status { color: var(--text-soft); }
 
-.live-timer__threshold {
-  color: var(--danger);
-}
+.live-timer__threshold { color: var(--danger); }
 
 .live-timer__notices {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+/* Sin avisos no debe ocupar un hueco ni sumar una separación extra. */
+.live-timer__notices:empty {
+  display: none;
 }
 
 .live-timer__notice {
@@ -149,13 +155,13 @@
   display: flex;
   flex-wrap: nowrap;
   gap: 6px;
-  margin-top: 2px;
+  margin-top: 0;
 }
-
-/* Los tres controles caben en una fila para no superar la altura máxima. */
+/* Los tres controles caben en una fila sin superar la altura máxima. */
 .live-timer__controls .button {
   flex: 1;
   min-width: 0;
+  min-height: var(--live-timer-button-height);
   padding: 0 8px;
 }
 

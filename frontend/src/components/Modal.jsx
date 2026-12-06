@@ -76,9 +76,11 @@ function Modal({ title, onClose, children, labelledBy, size = 'md' }) {
 
       const opener = openerRef.current;
       if (opener instanceof HTMLElement && opener.isConnected) {
-        opener.focus();
+        opener.focus({ preventScroll: true });
       } else {
-        document.querySelector('main')?.focus();
+        // Sin scroll: al empezar una clase en vivo el botón desaparece y el
+        // foco no debe mover la página lejos de la tarjeta anclada.
+        document.querySelector('main')?.focus({ preventScroll: true });
       }
     };
   }, []);

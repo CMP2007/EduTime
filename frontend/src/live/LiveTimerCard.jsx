@@ -1,5 +1,6 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { formatTimer, isBelowMinimum, proposedMinutes } from './liveTimer.js';
+import { useAnchoredPosition } from './useAnchoredPosition.js';
 import { useThemes } from '../themes/useThemes.js';
 
 const STATUS_TEXT = {
@@ -22,6 +23,7 @@ function LiveTimerCard({
   minimumNotice = '',
   storageWarning = false,
   keepExpanded = false,
+  anchorRef,
   onPause,
   onResume,
   onRequestDiscard,
@@ -29,7 +31,9 @@ function LiveTimerCard({
 }) {
   const { themes, loaded, error: themesError, reload } = useThemes();
   const [expanded, setExpanded] = useState(false);
+  const cardRef = useRef(null);
   const controlsId = useId();
+  const anchorStyle = useAnchoredPosition(anchorRef, cardRef);
 
   useEffect(() => {
     if (restoreNotice || maxNotice || keepExpanded) setExpanded(true);
@@ -59,9 +63,11 @@ function LiveTimerCard({
 
   return (
     <section
+      ref={cardRef}
       className={`live-timer ${belowMinimum ? 'live-timer--below-min' : 'live-timer--ready'}${
         expanded ? ' live-timer--expanded' : ''
       }`}
+      style={anchorStyle}
       aria-label="Cronómetro de clase en vivo"
       tabIndex={-1}
       onClick={handleCardClick}

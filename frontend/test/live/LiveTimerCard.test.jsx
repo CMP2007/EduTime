@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DataRefreshProvider } from '../../src/context/DataRefreshContext.jsx';
 import LiveTimerCard from '../../src/live/LiveTimerCard.jsx';
 import { MAX_NOTICE, MINIMUM_NOTICE, RESTORE_NOTICE } from '../../src/live/useLiveTimer.js';
@@ -254,6 +254,59 @@ describe('LiveTimerCard · avisos', () => {
     expect(
       screen.getByRole('button', { name: 'Contraer controles del cronómetro' }),
     ).toBeTruthy();
+  });
+});
+
+describe('LiveTimerCard · posición anclada', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1024 });
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+  });
+
+  function mockRects(anchorTop = 84) {
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      if (this.classList?.contains('live-anchor')) {
+        return { top: anchorTop, right: 884, bottom: anchorTop + 42, left: 664, width: 220, height: 42 };
+      }
+      if (this.classList?.contains('live-timer')) {
+        return { top: 0, right: 0, bottom: 0, left: 0, width: 360, height: 90 };
+      }
+      return { top: 0, right: 0, bottom: 0, left: 0, width: 0, height: 0 };
+    });
+  }
+
+  it('se coloca sobre el hueco del botón y se recoloca al cambiar el ancho', async () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 900 });
+    const anchor = document.createElement('span');
+    anchor.className = 'live-anchor';
+    mockRects();
+
+    await renderReadyCard({ anchorRef: { current: anchor } });
+    const card = screen.getByRole('region', { name: 'Cronómetro de clase en vivo' });
+
+    expect(card.style.getPropertyValue('--live-timer-top')).toBe('84px');
+    expect(card.style.getPropertyValue('--live-timer-left')).toBe('524px');
+
+    act(() => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 700 });
+      window.dispatchEvent(new Event('resize'));
+    });
+
+    expect(card.style.getPropertyValue('--live-timer-left')).toBe('328px');
+  });
+
+  it('usa la posición del documento aunque la página esté desplazada', async () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 900 });
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 500 });
+    const anchor = document.createElement('span');
+    anchor.className = 'live-anchor';
+    mockRects(84 - 500);
+
+    await renderReadyCard({ anchorRef: { current: anchor } });
+    const card = screen.getByRole('region', { name: 'Cronómetro de clase en vivo' });
+
+    expect(card.style.getPropertyValue('--live-timer-top')).toBe('84px');
   });
 });
 

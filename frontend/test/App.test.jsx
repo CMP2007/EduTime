@@ -532,6 +532,8 @@ describe('App · cronómetro en vivo (spec 011)', () => {
     expect(card).toBeTruthy();
     expect(card.closest('.app__actions-main')).toBeNull();
     expect(screen.getByRole('banner').contains(card)).toBe(false);
+    const actionsMain = document.querySelector('.app__actions-main');
+    expect(actionsMain.querySelector('.live-start-anchor')).not.toBeNull();
     expect(document.querySelector('.app').classList.contains('app--live-timer')).toBe(true);
     expect(screen.getByRole('timer').textContent).toBe('00:15:00');
     expect(screen.queryByRole('button', { name: 'Registrar clase en vivo' })).toBeNull();

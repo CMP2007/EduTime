@@ -356,10 +356,24 @@ describe('cronómetro en vivo (spec 011)', () => {
     expect(ruleBody(base, '.app__header')).toContain('display: flex');
     expect(ruleBody(base, '.app__brand')).toContain('flex-direction: column');
     expect(ruleBody(base, '.app__brand .tabs')).toContain('margin-top: 20px');
-    expect(ruleBody(live, '.live-timer')).toContain('position: fixed');
+    expect(ruleBody(live, '.live-timer')).toContain('position: absolute');
+    expect(ruleBody(live, '.live-timer')).toContain('var(--live-timer-top');
+    expect(ruleBody(live, '.live-timer')).toContain('var(--live-timer-left');
+    expect(ruleBody(live, '.live-start-anchor')).toContain('min-height');
     expect(ruleBody(live, '.app__actions-main')).toContain(
       'calc(var(--button-min-height) * 2 + 10px)',
     );
+  });
+
+  it('compacta los controles para que la tarjeta abierta tape menos contenido', () => {
+    const live = cssSource('live.css');
+
+    expect(rootMatch[1]).toContain('--live-timer-button-height:');
+    expect(ruleBody(live, '.live-timer__controls')).toContain('margin-top: 0');
+    expect(ruleBody(live, '.live-timer__controls .button')).toContain(
+      'min-height: var(--live-timer-button-height)',
+    );
+    expect(ruleBody(live, '.live-timer__notices:empty')).toContain('display: none');
   });
 
   it('coloca el estado a la izquierda y el tema y el reloj a la derecha', () => {

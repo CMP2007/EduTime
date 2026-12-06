@@ -54,6 +54,7 @@ function App() {
   const [themesOpen, setThemesOpen] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
   const startButtonRef = useRef(null);
+  const liveAnchorRef = useRef(null);
   const wasActiveRef = useRef(Boolean(timer));
 
   // Cambiar de pestaña (incluido Atrás/Adelante) cierra los diálogos abiertos,
@@ -148,7 +149,7 @@ function App() {
             <button type="button" className="button button--primary" onClick={openCreate}>
               + Nueva clase
             </button>
-            {!timer && (
+            {!timer ? (
               <button
                 ref={startButtonRef}
                 type="button"
@@ -157,6 +158,10 @@ function App() {
               >
                 Registrar clase en vivo
               </button>
+            ) : (
+              // Hueco invisible con el tamaño del botón: la tarjeta se coloca
+              // sobre él sin que la cabecera cambie de altura (RF-31).
+              <span ref={liveAnchorRef} className="live-start-anchor" aria-hidden="true" />
             )}
           </div>
         </div>
@@ -171,6 +176,7 @@ function App() {
           minimumNotice={minimumNotice}
           storageWarning={storageWarning}
           keepExpanded={dialog !== null}
+          anchorRef={liveAnchorRef}
           onPause={pause}
           onResume={resume}
           onRequestDiscard={requestDiscard}

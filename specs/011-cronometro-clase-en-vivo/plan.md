@@ -1,7 +1,7 @@
 # Plan 011 — Cronómetro para clases en vivo
 
 > Spec: specs/011-cronometro-clase-en-vivo/spec.md
-> Estado: aprobado (2026-12-03, revisado 2026-12-05)
+> Estado: aprobado (2026-12-03, revisado 2026-12-05 y 2026-12-06)
 
 ## Contexto técnico
 
@@ -211,7 +211,7 @@ Crear `frontend/src/live/LiveTimerCard.jsx`:
 
 - Mantener `Registrar clase en vivo` dentro de `.app__actions-main`, debajo de `+ Nueva clase` (RF-1). La columna de acciones reserva la altura del botón de inicio para que, al aparecer la tarjeta flotante, la cabecera no cambie de altura.
 - Renderizar `LiveTimerCard` fuera de la cabecera, en un panel flotante (RF-30). No se renderiza dentro de `.app__actions-main`. Pasarle si hay un diálogo del cronómetro abierto para que el cierre por pérdida de foco no se active mientras el foco está en el modal.
-- En móvil, la cabecera apila la columna de marca (título, subtítulo y pestañas) y después las acciones; la tarjeta flotante se ancla abajo.
+- En móvil, la cabecera apila la columna de marca (título, subtítulo y pestañas) y después las acciones; la tarjeta flotante se muestra abajo.
 - Renderizar `LiveSessionStartForm` cuando se pulse `Registrar clase en vivo`.
 - Renderizar `SessionForm` con `title="Finalizar clase"`, `initialValues={draft}` y `durationLocked` cuando `dialog === 'final'`.
 - Renderizar `ConfirmDialog` cuando `dialog === 'discard'` con: título `Descartar la clase en vivo`, mensaje `Se perderá el tiempo registrado y no se guardará ninguna clase. Esta acción no se puede deshacer.`, botón principal `Descartar` (estilo de peligro) y botón secundario `Seguir con la clase`. No se pasa `busy` porque descartar es inmediato y no llama al servidor.
@@ -228,13 +228,13 @@ Crear `frontend/src/styles/live.css` e importarla en `frontend/src/styles/index.
 
 - La cabecera estable vive en `base.css`: `.app__header` pasa a un flex con `.app__brand` (título, subtítulo y pestañas) y `.app__actions`; `.app__brand` es una columna y `.app__brand .tabs` lleva `margin-top: 20px`. En móvil se apilan la columna de marca y las acciones. La separación subtítulo-pestañas es ese margen de 20 px.
 - `.app__actions-main` reserva la altura de dos botones (`calc(var(--button-min-height) * 2 + 10px)`) para que la desaparición del botón de inicio no mueva la cabecera.
-- La tarjeta flotante en `live.css`: `position: fixed`, ancho `var(--live-timer-width)`, anclada arriba a la derecha en escritorio y abajo a lo ancho en móvil; sombra con `--modal-shadow`, `z-index` por debajo de `--z-modal`.
+- La tarjeta flotante en `live.css`: `position: absolute` sobre el documento (fuera del flujo y se desplaza con la página), ancho `var(--live-timer-width)`, anclada al hueco del botón de inicio en escritorio y abajo a lo ancho en móvil; sombra con `--modal-shadow`, `z-index` por debajo de `--z-modal`.
 - Composición compacta y apaisada con rejilla: aviso de umbral arriba (solo si corresponde), estado a la izquierda, tema y reloj a la derecha, y controles en una fila al pie al expandir. La misma disposición se mantiene contraída y expandida; solo aparecen los controles.
 - Borde/fondo rojo o verde según el umbral, usando tokens de color.
 - Reloj con `font-family` monoespaciada del sistema, `font-variant-numeric: tabular-nums`, `letter-spacing` y tamaño legible; sin `@font-face`, sin fuentes externas y sin dependencias.
 - Animación de apertura y cierre del contenedor completo con `@keyframes` y transición de sombra; el `prefers-reduced-motion` global ya la reduce.
 - Foco visible reutilizando el estilo global de botones.
-- Sin scroll horizontal en móvil; la tarjeta flotante no tapa el botón de inicio ni las pestañas.
+- Sin scroll horizontal en móvil; la tarjeta flotante no tapa el botón de inicio ni las pestañas, ni el filtro de fecha cuando está expandida a 900 px.
 
 Añadir a `frontend/src/styles/tokens.css` solo los tokens nuevos necesarios: `--live-timer-width: 360px` y los tokens de verde suave (`--success-soft`, `--success-border` si se usan). No se introducen literales de color fuera de `:root`. El estado válido no necesita clase de utilidad: no hay texto ni símbolo oculto que anunciar.
 
@@ -248,7 +248,7 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 
 - Pestañas siempre a 121 px, con 20 px desde el subtítulo, con y sin botón de inicio y con y sin tarjeta (RF-31).
 - Tarjeta contraída ≤ 96 px de alto (objetivo ~88 px) y expandida ≤ 140 px (objetivo ~136 px), incluido el texto «Menos de 15 min» y sin contar los avisos de restauración, máximo, mínimo, almacenamiento o temática eliminada. El ancho es `--live-timer-width: 360px`, próximo a los 374 px de la fila de acciones (NFR de presentación). La tarjeta es apaisada: más ancha que alta en ambos estados.
-- Tarjeta fuera del flujo, fija arriba a la derecha en escritorio (debajo de `+ Nueva clase`) y abajo a lo ancho en móvil (RF-30).
+- Tarjeta fuera del flujo, anclada al hueco del botón de inicio en escritorio (debajo de `+ Nueva clase`) y abajo a lo ancho en móvil (RF-30); se desplaza con la página al hacer scroll y los controles compactos evitan tapar el filtro de fecha.
 - Toda la tarjeta, salvo los controles, expande y contrae; la apertura y el cierre animan el contenedor completo; al salir el foco se contrae (RF-6).
 - Nombre y reloj a la derecha, estado a la izquierda, tanto contraída como expandida; al expandir, los controles van en una fila al pie.
 - «Menos de 15 min» solo cuando corresponde, encima del estado y a la izquierda; cuando la duración es válida no hay texto ni símbolo adicional, solo el color verde (RF-29).
@@ -260,7 +260,7 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 - `base.css`: columnas de marca y acciones, pestañas dentro de la marca y adaptación móvil.
 - `live.css`: panel flotante, composición apaisada, animación, ancho y adaptación a 375 px.
 - `tokens.css`: `--live-timer-width`.
-- Tests: `LiveTimerCard.test.jsx` (clic en toda la tarjeta, controles que no contraen, cierre al perder el foco, umbral visible solo si es inválido, ausencia de texto/símbolo cuando es válida, clase expandida), `App.test.jsx` (pestañas dentro de la cabecera, tarjeta fuera de las acciones, la tarjeta no se contrae con un diálogo abierto), `styles.test.js` (columnas de cabecera, panel fijo, disposición apaisada, animación, ancho, móvil), `live-timer.spec.js` (medidas, estabilidad del layout y cierre por foco a 900 px y 375 px).
+- Tests: `LiveTimerCard.test.jsx` (clic en toda la tarjeta, controles que no contraen, cierre al perder el foco, umbral visible solo si es inválido, ausencia de texto/símbolo cuando es válida, clase expandida), `App.test.jsx` (pestañas dentro de la cabecera, tarjeta fuera de las acciones, la tarjeta no se contrae con un diálogo abierto), `styles.test.js` (columnas de cabecera, panel fuera del flujo, disposición apaisada, animación, ancho, móvil y controles compactos), `live-timer.spec.js` (medidas, estabilidad del layout, anclaje al documento al hacer scroll y cierre por foco a 900 px y 375 px).
 
 **Orden del delta:**
 
@@ -270,7 +270,13 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 4. Añadir la animación y la adaptación móvil.
 5. Ejecutar el test concreto, `npm test`, `npm run lint` y `npm run test:e2e`; comprobar 375 px y 900 px en Chrome.
 
-### 10. Documentación y cierre
+### 10. Anclaje al documento y tarjeta abierta compacta (2026-12-06)
+
+Ajuste visual sobre el delta anterior. La tarjeta pasa de `position: fixed` a `position: absolute` sobre el documento: sigue fuera del flujo, pero se desplaza con la página al hacer scroll en vez de acompañar al usuario. `anchorPosition.js` y `useAnchoredPosition.js` calculan las coordenadas del documento (`anchorRect.top + window.scrollY`).
+
+Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadísticas, los controles usan `--live-timer-button-height: 36px`, pierden el margen superior y el bloque de avisos vacío deja de ocupar hueco (`:empty`). A 900 px la tarjeta expandida mide ~110 px y su borde inferior (194 px) queda por encima del contenido (197 px).
+
+### 11. Documentación y cierre
 
 - `README.md`: nueva funcionalidad, reglas del mínimo/máximo, redondeo, persistencia local (guardado cada segundo visible y cada minuto oculto, con el posible frenado del navegador), restauración en pausa y alcance (sin servidor ni sincronización).
 - `AGENTS.md`: nueva carpeta `frontend/src/live/`, sus tests y `live.css` en el árbol; mención operativa de que el estado vive en `localStorage` y no en la API.
@@ -316,7 +322,7 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 - **Formulario inicial independiente.** Solo tiene temática y nota; forzar tres modos en `SessionForm` añadiría condicionales y riesgo de regresión en el formulario manual. Alternativa descartada: un único formulario con modos `manual`/`inicio`/`final`.
 - **El borrador final es estado del hook y se pasa por referencia estable.** Evita que el efecto de `SessionForm` reinicie los cambios del usuario en cada render. Alternativa descartada: construir el objeto en línea en `App`.
 - **Un único temporizador con periodo según visibilidad: 1 s visible y 60 s oculto.** Con la página visible se cumple la actualización y el guardado por segundo; con la página oculta se reduce la pérdida ante un apagón a como máximo el último minuto, sin escribir cada segundo en balde porque el navegador lo frena igual. Se guarda además en las transiciones y al ocultar/congelar/cerrar. Alternativa descartada: guardar cada segundo también con la página oculta, que el navegador espacia de todos modos y solo añade escrituras; alternativa descartada: 15 s ocultos, que en la práctica el frenado del navegador redondea a ~1 min.
-- **Tarjeta montada en `App`, fuera del flujo.** `App` es el único lugar siempre montado y visible en todas las pestañas, y el panel fijo no ocupa espacio en la cabecera ni en el contenido. Alternativa descartada: colocarla dentro de una vista, donde se desmontaría al navegar.
+- **Tarjeta montada en `App`, fuera del flujo.** `App` es el único lugar siempre montado y visible en todas las pestañas, y el panel fuera del flujo no ocupa espacio en la cabecera ni en el contenido. Alternativa descartada: colocarla dentro de una vista, donde se desmontaría al navegar.
 - **Temática resuelta desde el catálogo, no guardada como nombre.** Así el renombrado se refleja y una temática eliminada se detecta. Alternativa descartada: persistir `themeName`, que quedaría obsoleto.
 - **Estilo digital con CSS y fuentes del sistema.** Cumple el aspecto de reloj digital sin dependencias ni fuentes externas. Alternativa descartada: una fuente de siete segmentos, que exigiría un recurso adicional y revisar legibilidad/accesibilidad.
 - **Sin sincronización entre pestañas.** La spec asume una sola pestaña con el cronómetro; añadir `storage` events o `BroadcastChannel` sería alcance nuevo. Alternativa descartada: bloquear o sincronizar varias pestañas.
@@ -325,7 +331,7 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 - **Estado y umbral anunciados con `role="status"` visible, el reloj con `aria-live="off"`.** Los textos de estado y umbral cambian solo en transiciones, así que una región viva los anuncia una vez sin convertir el cronómetro en un flujo continuo de mensajes. Alternativa descartada: una región oculta combinada, que duplica el texto visible y requiere una clase de utilidad nueva.
 - **La confirmación de descarte reutiliza `ConfirmDialog` con textos propios.** No hay que duplicar foco, `Escape` ni apilado de modales, y se evita que el botón diga «Eliminar», que sugeriría que se borra una clase ya guardada. Alternativa descartada: un diálogo propio para el cronómetro.
 - **Cancelar el formulario final limpia el error como el resto de diálogos.** `closeForm` y `closeDeleteDialog` ya llaman a `clearError()`; seguir el mismo patrón evita un aviso obsoleto en la pantalla principal tras abandonar un guardado fallido. Alternativa descartada: dejar que el error desaparezca al abrir otro diálogo, que lo mantendría visible mientras no se haga nada.
-- **Panel flotante fijo arriba a la derecha en escritorio y abajo en móvil.** Es la forma más simple de que iniciar, expandir o contraer no mueva nada. Arriba a la derecha deja libre la cabecera y ocupa el hueco bajo `+ Nueva clase`; en móvil, abajo, para no tapar las pestañas ni los botones. Alternativa descartada: `position: absolute` bajo la cabecera, que se desplaza con el scroll y sigue tapando contenido al hacer scroll.
+- **Panel flotante anclado al documento con `position: absolute`.** Sigue fuera del flujo, así que iniciar, expandir o contraer no mueve nada, y al hacer scroll se queda en su posición en la página en vez de acompañar al usuario. En escritorio ocupa el hueco del botón de inicio; en móvil se muestra abajo. Alternativa descartada: `position: fixed`, que mantiene la tarjeta siempre en el viewport y tapa contenido al desplazarse.
 - **Pestañas dentro de la columna de marca.** Su posición depende solo del bloque título/subtítulo, no de la altura de las acciones; así el botón de inicio y la tarjeta no las mueven. Alternativa descartada: posicionar las pestañas con márgenes negativos o `position: absolute`, que es frágil y rompe el flujo.
 - **Ancho fijo de 360 px para la tarjeta.** Queda a 14 px de los 374 px de la fila de acciones y no depende de medir el DOM. Alternativa descartada: calcular el ancho de la cabecera con JavaScript, que añade complejidad y se desincroniza al redimensionar.
 - **Estado a la izquierda y nombre/reloj a la derecha.** La tarjeta queda apaisada, con la información principal (tema y tiempo) en el lado de lectura natural y el estado como etiqueta de un vistazo a la izquierda. Alternativa descartada: mantener todo en una columna, que hacía la tarjeta más alta que ancha.
@@ -346,7 +352,7 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 - **Cabecera a 375 px.** La columna nueva puede desbordar. Mitigación: `flex-wrap`, ancho completo en móvil y comprobación manual/test de estilos.
 - **E2E dependiente del tiempo real.** Esperar 15 minutos haría la suite lenta y frágil. Mitigación: usar el reloj simulado de Playwright (`page.clock.install` y avance de tiempo) y comprobar la interfaz, no temporizadores internos.
 - **Múltiples pestañas del navegador.** Dos pestañas pueden escribir la misma clave y ganar la última. Está fuera de alcance; se documenta la suposición de una sola pestaña activa.
-- **El panel flotante tapa contenido.** Al ser fijo, puede cubrir la parte derecha de las tarjetas o el final del contenido. Mitigación: en escritorio se ancla arriba a la derecha, en el hueco bajo las acciones, y empieza contraído (≤ 96 px); en móvil se ancla abajo con margen y se reserva espacio inferior en `.app--live-timer`. El usuario puede contraerlo.
+- **El panel flotante tapa contenido.** Al estar fuera del flujo, puede cubrir la parte derecha de las tarjetas o el inicio del contenido. Mitigación: en escritorio se ancla al hueco bajo las acciones, empieza contraído (≤ 96 px) y los controles compactos dejan la tarjeta abierta en ~110 px, por encima del filtro de fecha; al hacer scroll se desplaza con la página y deja de tapar. El usuario puede contraerlo.
 - **El panel flotante choca con los modales.** Mitigación: `z-index` de la tarjeta por debajo de `--z-modal`; el modal sigue recibiendo el foco y el panel queda detrás del fondo.
 - **El cierre por pérdida de foco compite con los diálogos del cronómetro.** Al abrir el formulario final o la confirmación de descarte el foco sale de la tarjeta; si se contrajera, incumpliría la regla de mantenerse expandida. Mitigación: la tarjeta recibe si hay un diálogo del cronómetro abierto y no aplica el cierre automático en ese caso; se cubre con test de `App` y de componente.
 - **Tests de layout dependientes del viewport.** Mitigación: Playwright con viewports fijos (900 px y 375 px), tolerancias de 1-2 px y comprobaciones de `scrollWidth`/`scrollHeight`.
@@ -395,10 +401,10 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 | RF-27 | `App`: el tiempo no aparece en historial ni estadísticas y no se llama a `POST /api/sessions` hasta guardar. |
 | RF-28 | `useLiveTimer`: ocultar la pestaña y volver muestra el tiempo real; si supera 23:59 queda detenido en 23:59. |
 | RF-29 | `LiveTimerCard`: 14:29 → tarjeta roja y texto «Menos de 15 min» encima del estado; 14:30 → verde, sin ese texto ni ningún símbolo adicional; el color verde es el aviso. |
-| RF-30 | `App`, `LiveTimerCard`, `styles` y E2E: la tarjeta es un panel fijo fuera del flujo; iniciar, pausar, expandir o contraer no mueve la cabecera, las pestañas ni el contenido. |
+| RF-30 | `App`, `LiveTimerCard`, `styles` y E2E: la tarjeta es un panel fuera del flujo, anclado al documento; iniciar, pausar, expandir o contraer no mueve la cabecera, las pestañas ni el contenido, y al hacer scroll la tarjeta se desplaza con la página. |
 | RF-31 | `App`, `styles` y E2E: la separación subtítulo-pestañas es la misma con y sin el botón de inicio y con y sin la tarjeta. |
 | NFR accesibilidad | `App` y `LiveTimerCard`: `aria-expanded`, nombres accesibles, reloj sin anuncio continuo (`aria-live="off"`), estado y umbral con `role="status"`, toda la tarjeta responde al clic salvo los controles, cierre al salir el foco con excepción de diálogos abiertos, animación reducida con `prefers-reduced-motion`, foco en el primer control y retorno al botón de inicio al terminar. |
-| NFR móvil y presentación | `styles.test.js`, E2E y comprobación manual: 375 px sin scroll horizontal, tarjeta flotante abajo, disposición apaisada (estado a la izquierda, nombre/reloj a la derecha), dígitos monoespaciados/tabulares, sin fuentes externas, contraste suficiente, ancho de 360 px, altura ≤ 96 px contraída y ≤ 140 px expandida. |
+| NFR móvil y presentación | `styles.test.js`, E2E y comprobación manual: 375 px sin scroll horizontal, tarjeta abajo, disposición apaisada (estado a la izquierda, nombre/reloj a la derecha), dígitos monoespaciados/tabulares, sin fuentes externas, contraste suficiente, ancho de 360 px, controles compactos de 36 px, altura ≤ 96 px contraída y ≤ 140 px expandida (~110 px), y sin tapar el filtro de fecha a 900 px. |
 
 ## Orden de implementación
 
