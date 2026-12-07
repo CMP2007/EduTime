@@ -33,6 +33,7 @@
   --overlay: rgb(15 23 42 / 45%);
   --shadow: 0 10px 30px rgb(15 23 42 / 8%);
   --modal-shadow: 0 20px 50px rgb(15 23 42 / 25%);
+  --live-timer-shadow: 0 6px 18px rgb(15 23 42 / 10%);
   --radius: 14px;
 
   /* Layout compartido (RF-5). Los puntos de ruptura de las media queries no

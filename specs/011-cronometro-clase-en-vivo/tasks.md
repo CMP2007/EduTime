@@ -186,12 +186,12 @@ terminada. La mutación por reversión se comprueba en la verificación detallad
 - [x] Colocar el nombre y el reloj a la derecha, el estado a la izquierda y los botones en una fila al pie al expandir; colocar «Menos de 15 min» encima del estado y a la izquierda. Cuando la duración es válida no se muestra texto ni símbolo: solo el color verde.
 - [x] Escribir primero los casos de `LiveTimerCard.test.jsx`: clic en estado/umbral/zona vacía expande, clic en control no, el foco fuera contrae, el foco fuera con diálogo abierto no contrae, texto solo cuando la duración es inválida y ausencia de texto/símbolo cuando es válida.
 - Test: RF-6, RF-29 y NFR de accesibilidad.
-- Hecho cuando: toda la tarjeta responde al clic salvo los controles, el teclado sigue funcionando, la tarjeta se recoge al salir el foco y el umbral no ocupa espacio ni añade símbolos cuando la duración es válida.
+- Hecho cuando: toda la tarjeta responde al clic salvo los controles, el teclado sigue funcionando, la tarjeta se recoge al salir el foco o al pulsar fuera y el umbral no ocupa espacio ni añade símbolos cuando la duración es válida.
 
 ## T14 — E2E, documentación y cierre
 
-- [x] Ampliar `e2e/tests/live-timer.spec.js` con la estabilidad de cabecera/pestañas, el cierre al perder el foco y las medidas de la tarjeta a 900 px y 375 px; comprobar `scrollWidth` sin desbordamiento.
-- [x] Actualizar `README.md` (panel flotante, tarjeta apaisada y compacta, umbral solo si es inválido y color como aviso válido, cierre al perder el foco) y `MEMORY.md` (decisión y medidas). `AGENTS.md` solo si cambia la estructura operativa; `DEUDA_TECNICA.md` no cambia.
+- [x] Ampliar `e2e/tests/live-timer.spec.js` con la estabilidad de cabecera/pestañas, el cierre al perder el foco o al pulsar fuera y las medidas de la tarjeta a 900 px y 375 px; comprobar `scrollWidth` sin desbordamiento.
+- [x] Actualizar `README.md` (panel flotante, tarjeta apaisada y compacta, umbral solo si es inválido y color como aviso válido, cierre al perder el foco o al pulsar fuera) y `MEMORY.md` (decisión y medidas). `AGENTS.md` solo si cambia la estructura operativa; `DEUDA_TECNICA.md` no cambia.
 - [x] Ejecutar el test concreto, `npm test`, `npm run lint` y `npm run test:e2e`; comprobar 375 px y 900 px en Chrome.
 - Test: criterios de finalización del delta.
 - Hecho cuando: los tres comandos están en verde, las medidas se cumplen y no queda deuda nueva.

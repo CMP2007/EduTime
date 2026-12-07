@@ -144,6 +144,7 @@ Detalles obligatorios:
   - `status === 'running'` → se muestra en pausa y se activa el aviso de restauración; la tarjeta se abre expandida.
   - `status === 'paused'` → se muestra en pausa sin aviso.
   - `accumulatedSeconds === MAX_SECONDS` → se muestra detenido y con el aviso de máximo.
+  - `resume()` limpia el aviso de restauración: solo tiene sentido mientras el cronómetro sigue en pausa tras la restauración.
 - Descartar o guardar la clase final limpia el timer, el borrador, el diálogo y `localStorage` (RF-22). El estado guardado inválido no deja tarjeta ni clave (RF-21).
 
 ### 4. Formulario inicial
@@ -187,7 +188,7 @@ Crear `frontend/src/live/LiveTimerCard.jsx`:
 - La tarjeta es un panel flotante: se renderiza fuera de la cabecera y no ocupa espacio en su flujo (RF-30).
 - La tarjeta empieza contraída. El botón de expansión tiene `aria-expanded` y `aria-controls`; los controles (`Pausar`/`Continuar`, `Descartar`, `Finalizar`) son hermanos del botón, no hijos, para que pulsarlos no contraiga la tarjeta.
 - Pulsar cualquier zona de la tarjeta fuera de sus controles la expande o la contrae (RF-6). El botón de expansión se conserva como control de teclado y con nombre accesible estable (`Expandir controles del cronómetro` / `Contraer controles del cronómetro`). El manejador de clic de la tarjeta ignora los clics en botones, enlaces y controles que no sean el propio botón de expansión.
-- La tarjeta se contrae al salir el foco: un `onBlur` en la sección comprueba `event.relatedTarget` y solo contrae cuando el foco queda fuera de la tarjeta. No se contrae si hay un diálogo del cronómetro abierto, porque el foco pasa al modal y la tarjeta debe seguir expandida detrás (RF-6 y NFR de accesibilidad). El botón de expansión sigue permitiendo abrir y cerrar con teclado. La sección es enfocable con `tabIndex={-1}` y recibe el foco al expandirse con clic, para que el cierre por `blur` funcione también cuando se pulsa una zona no interactiva del cuerpo.
+- La tarjeta se contrae al salir el foco: un `onBlur` en la sección comprueba `event.relatedTarget` y solo contrae cuando el foco queda fuera de la tarjeta. No se contrae si hay un diálogo del cronómetro abierto, porque el foco pasa al modal y la tarjeta debe seguir expandida detrás (RF-6 y NFR de accesibilidad). El botón de expansión sigue permitiendo abrir y cerrar con teclado. La sección es enfocable con `tabIndex={-1}` y recibe el foco al expandirse con clic, para que el cierre por `blur` funcione también cuando se pulsa una zona no interactiva del cuerpo. Además, mientras está expandida escucha `pointerdown` en el documento y se contrae al pulsar fuera si no hay diálogo; así se cierra también después de restaurar, cuando se expande sola y nunca recibió el foco.
 - Disposición apaisada: nombre de la temática y reloj alineados a la derecha, estado a la izquierda. En la tarjeta contraída se ven ambos bloques; al expandir se conserva la misma disposición y los controles aparecen en una fila al pie.
 - El reloj visible usa `role="timer"` con `aria-live="off"` para no anunciar cada segundo. La temática se muestra como título pequeño encima del reloj y el reloj usa `HH:MM:SS`.
 - Estado visible y accesible: `En marcha`, `En pausa` o `Detenido en 23:59`, en un párrafo con `role="status"` colocado a la izquierda. Como solo cambia en las transiciones y no en cada tick, el lector de pantalla lo anuncia una vez.
@@ -195,7 +196,7 @@ Crear `frontend/src/live/LiveTimerCard.jsx`:
 - El estado y el indicador de umbral se ven tanto con la tarjeta contraída como expandida; solo los botones de acción se ocultan al contraer.
 - La expansión y la contracción animan el contenedor completo de la tarjeta con una animación CSS breve; el movimiento se desactiva con `prefers-reduced-motion` (RF-6 y NFR de presentación).
 - Con `stopped` no se ofrece `Continuar`; solo `Finalizar` y `Descartar`.
-- Los avisos de restauración, máximo, mínimo y fallo de almacenamiento se renderizan fuera del botón de expansión, de modo que se leen aunque la tarjeta esté contraída. La tarjeta se abre al recibir un aviso de restauración o máximo.
+- Los avisos de restauración, máximo, mínimo y fallo de almacenamiento se renderizan fuera del botón de expansión, de modo que se leen aunque la tarjeta esté contraída. La tarjeta se abre al recibir un aviso de restauración o máximo. El aviso de restauración se limpia al reanudar (`resume()`), porque solo tiene sentido mientras el cronómetro está en pausa.
 - El botón `Finalizar` está disponible cuando la tarjeta está expandida; si la duración propuesta es menor de 15 minutos, el hook muestra el aviso y no abre el formulario.
 
 ### 7. Integración en `App.jsx`
@@ -228,7 +229,7 @@ Crear `frontend/src/styles/live.css` e importarla en `frontend/src/styles/index.
 
 - La cabecera estable vive en `base.css`: `.app__header` pasa a un flex con `.app__brand` (título, subtítulo y pestañas) y `.app__actions`; `.app__brand` es una columna y `.app__brand .tabs` lleva `margin-top: 20px`. En móvil se apilan la columna de marca y las acciones. La separación subtítulo-pestañas es ese margen de 20 px.
 - `.app__actions-main` reserva la altura de dos botones (`calc(var(--button-min-height) * 2 + 10px)`) para que la desaparición del botón de inicio no mueva la cabecera.
-- La tarjeta flotante en `live.css`: `position: absolute` sobre el documento (fuera del flujo y se desplaza con la página), ancho `var(--live-timer-width)`, anclada al hueco del botón de inicio en escritorio y abajo a lo ancho en móvil; sombra con `--modal-shadow`, `z-index` por debajo de `--z-modal`.
+- La tarjeta flotante en `live.css`: `position: absolute` sobre el documento (fuera del flujo y se desplaza con la página), ancho `var(--live-timer-width)`, anclada al hueco del botón de inicio en escritorio y abajo a lo ancho en móvil; sombra propia con `--live-timer-shadow`, más suave que la de los modales, y `z-index` por debajo de `--z-modal`.
 - Composición compacta y apaisada con rejilla: aviso de umbral arriba (solo si corresponde), estado a la izquierda, tema y reloj a la derecha, y controles en una fila al pie al expandir. La misma disposición se mantiene contraída y expandida; solo aparecen los controles.
 - Borde/fondo rojo o verde según el umbral, usando tokens de color.
 - Reloj con `font-family` monoespaciada del sistema, `font-variant-numeric: tabular-nums`, `letter-spacing` y tamaño legible; sin `@font-face`, sin fuentes externas y sin dependencias.
@@ -236,7 +237,7 @@ Crear `frontend/src/styles/live.css` e importarla en `frontend/src/styles/index.
 - Foco visible reutilizando el estilo global de botones.
 - Sin scroll horizontal en móvil; la tarjeta flotante no tapa el botón de inicio ni las pestañas, ni el filtro de fecha cuando está expandida a 900 px.
 
-Añadir a `frontend/src/styles/tokens.css` solo los tokens nuevos necesarios: `--live-timer-width: 360px` y los tokens de verde suave (`--success-soft`, `--success-border` si se usan). No se introducen literales de color fuera de `:root`. El estado válido no necesita clase de utilidad: no hay texto ni símbolo oculto que anunciar.
+Añadir a `frontend/src/styles/tokens.css` solo los tokens nuevos necesarios: `--live-timer-width: 360px`, `--live-timer-shadow` (sombra suave propia) y los tokens de verde suave (`--success-soft`, `--success-border` si se usan). No se introducen literales de color fuera de `:root`. El estado válido no necesita clase de utilidad: no hay texto ni símbolo oculto que anunciar.
 
 ### 9. Cambio visual 2026-12-05
 
@@ -256,11 +257,11 @@ Delta acotado sobre la implementación de la spec 011. No cambia la API, el mode
 **Archivos y detalles:**
 
 - `App.jsx`: añadir `app__brand`, mover `<Tabs>` dentro de `<header>` y renderizar `LiveTimerCard` fuera de `.app__actions-main`. Añadir la clase `app--live-timer` al contenedor cuando hay cronómetro para reservar espacio inferior en móvil. Pasar a la tarjeta si hay un diálogo del cronómetro abierto para que el cierre por pérdida de foco no luche con el modal.
-- `LiveTimerCard.jsx`: manejador de clic en la sección que ignora controles; `onBlur` que contrae al salir el foco salvo con diálogo abierto; nombre y reloj a la derecha; estado a la izquierda; aviso de umbral solo si la duración es menor de 15 minutos; sin ✓ ni texto oculto cuando es válida; clase `live-timer--expanded` para la animación.
+- `LiveTimerCard.jsx`: manejador de clic en la sección que ignora controles; `onBlur` que contrae al salir el foco salvo con diálogo abierto (el delta 11 añade el cierre por `pointerdown` fuera de la tarjeta); nombre y reloj a la derecha; estado a la izquierda; aviso de umbral solo si la duración es menor de 15 minutos; sin ✓ ni texto oculto cuando es válida; clase `live-timer--expanded` para la animación.
 - `base.css`: columnas de marca y acciones, pestañas dentro de la marca y adaptación móvil.
 - `live.css`: panel flotante, composición apaisada, animación, ancho y adaptación a 375 px.
-- `tokens.css`: `--live-timer-width`.
-- Tests: `LiveTimerCard.test.jsx` (clic en toda la tarjeta, controles que no contraen, cierre al perder el foco, umbral visible solo si es inválido, ausencia de texto/símbolo cuando es válida, clase expandida), `App.test.jsx` (pestañas dentro de la cabecera, tarjeta fuera de las acciones, la tarjeta no se contrae con un diálogo abierto), `styles.test.js` (columnas de cabecera, panel fuera del flujo, disposición apaisada, animación, ancho, móvil y controles compactos), `live-timer.spec.js` (medidas, estabilidad del layout, anclaje al documento al hacer scroll y cierre por foco a 900 px y 375 px).
+- `tokens.css`: `--live-timer-width` y `--live-timer-shadow`.
+- Tests: `LiveTimerCard.test.jsx` (clic en toda la tarjeta, controles que no contraen, cierre al perder el foco o al pulsar fuera, umbral visible solo si es inválido, ausencia de texto/símbolo cuando es válida, clase expandida), `App.test.jsx` (pestañas dentro de la cabecera, tarjeta fuera de las acciones, la tarjeta no se contrae con un diálogo abierto), `styles.test.js` (columnas de cabecera, panel fuera del flujo, disposición apaisada, animación, ancho, móvil y controles compactos), `live-timer.spec.js` (medidas, estabilidad del layout, anclaje al documento al hacer scroll y cierre por foco o clic fuera a 900 px y 375 px).
 
 **Orden del delta:**
 
@@ -276,10 +277,19 @@ Ajuste visual sobre el delta anterior. La tarjeta pasa de `position: fixed` a `p
 
 Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadísticas, los controles usan `--live-timer-button-height: 36px`, pierden el margen superior y el bloque de avisos vacío deja de ocupar hueco (`:empty`). A 900 px la tarjeta expandida mide ~110 px y su borde inferior (194 px) queda por encima del contenido (197 px).
 
-### 11. Documentación y cierre
+### 11. Ajustes de interacción y sombra (2026-12-06)
 
-- `README.md`: nueva funcionalidad, reglas del mínimo/máximo, redondeo, persistencia local (guardado cada segundo visible y cada minuto oculto, con el posible frenado del navegador), restauración en pausa y alcance (sin servidor ni sincronización).
-- `AGENTS.md`: nueva carpeta `frontend/src/live/`, sus tests y `live.css` en el árbol; mención operativa de que el estado vive en `localStorage` y no en la API.
+Delta sobre el cronómetro ya implementado:
+
+- `resume()` limpia `restoreNotice`: el aviso solo describe el estado restaurado en pausa y desaparece al continuar, sin esperar a finalizar o descartar.
+- `LiveTimerCard` añade un listener de `pointerdown` en el documento mientras está expandida. Si el objetivo queda fuera de la tarjeta y no hay diálogo del cronómetro abierto (`keepExpanded`), se contrae. Cubre la restauración tras recargar, donde la tarjeta se expande sola y nunca recibe el foco, por lo que el `blur` no llega a dispararse.
+- `tokens.css` define `--live-timer-shadow`, una sombra más suave que `--modal-shadow`, y `live.css` la usa en la tarjeta para no oscurecer el título del filtro inferior.
+- Tests: `useLiveTimer.test.jsx` (aviso al reanudar), `LiveTimerCard.test.jsx` (clic dentro no cierra, clic fuera sí, también sin foco), `liveTimerFlow.test.jsx`, `styles.test.js` (token) y el E2E del cronómetro (clic fuera tras restaurar).
+
+### 12. Documentación y cierre
+
+- `README.md`: nueva funcionalidad, reglas del mínimo/máximo, redondeo, persistencia local (guardado cada segundo visible y cada minuto oculto, con el posible frenado del navegador), restauración en pausa, aviso que se retira al continuar, cierre por foco o clic fuera y alcance (sin servidor ni sincronización).
+- `AGENTS.md`: nueva carpeta `frontend/src/live/`, sus tests y `live.css` en el árbol; mención operativa de que el estado vive en `localStorage` y no en la API, y de `--live-timer-shadow` y el cierre por foco o clic fuera.
 - `MEMORY.md`: entrada de cierre con decisiones y aprendizajes.
 - `DEUDA_TECNICA.md` es un registro histórico cerrado: no se añaden ítems nuevos salvo que aparezca deuda real; el alcance del cronómetro no la genera.
 
@@ -291,18 +301,18 @@ Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadíst
 | `frontend/src/live/liveTimerStorage.js` | Nuevo. Lectura, escritura y borrado de `localStorage` con almacén inyectable y errores tolerados. |
 | `frontend/src/live/useLiveTimer.js` | Nuevo. Máquina de estados, intervalo, eventos de visibilidad, diálogos y persistencia. |
 | `frontend/src/live/LiveSessionStartForm.jsx` | Nuevo. Modal de temática + nota para iniciar el cronómetro. |
-| `frontend/src/live/LiveTimerCard.jsx` | Nuevo. Tarjeta flotante apaisada, expandible con toda la superficie salvo controles, cierre al perder el foco, reloj, estado, umbral y controles. |
+| `frontend/src/live/LiveTimerCard.jsx` | Nuevo. Tarjeta flotante apaisada, expandible con toda la superficie salvo controles, cierre al perder el foco o al pulsar fuera, reloj, estado, umbral y controles. |
 | `frontend/src/sessions/SessionForm.jsx` | Extender con `initialValues`, `durationLocked` y `title`; conservar el comportamiento actual. |
 | `frontend/src/App.jsx` | Integrar el hook, la cabecera en columnas con pestañas estables, la tarjeta fuera del flujo, los tres diálogos y el foco al terminar. |
 | `frontend/src/styles/base.css` | Columnas de la cabecera (`app__brand`, `tabs`, `actions`) y apilado móvil. |
 | `frontend/src/styles/live.css` | Nuevo. Panel flotante, tarjeta compacta, reloj digital, umbral rojo/verde, animación y adaptación móvil. |
 | `frontend/src/styles/index.css` | Importar `live.css`. |
-| `frontend/src/styles/tokens.css` | `--live-timer-width` y tokens de color para el estado verde, si se necesitan. |
+| `frontend/src/styles/tokens.css` | `--live-timer-width`, `--live-timer-shadow` y tokens de color para el estado verde, si se necesitan. |
 | `frontend/test/setup.js` | Limpiar `localStorage` después de cada test para evitar contaminación entre pruebas. |
 | `frontend/test/live/liveTimer.test.js` | Nuevo. Pruebas puras de formato, redondeo, máximo y validación. |
 | `frontend/test/live/liveTimerStorage.test.js` | Nuevo. Lectura, escritura, borrado, JSON corrupto, estado inválido y almacén que falla. |
 | `frontend/test/live/useLiveTimer.test.jsx` | Nuevo. Marcha, pausa, reanudación, máximo, restauración, visibilidad (1 s visible / 60 s oculto), diálogos y persistencia. |
-| `frontend/test/live/LiveTimerCard.test.jsx` | Nuevo. Expansión con toda la tarjeta, controles que no la contraen, cierre al perder el foco, umbral visible solo si es inválido, color sin texto cuando es válido, estados visuales, avisos y temática eliminada. |
+| `frontend/test/live/LiveTimerCard.test.jsx` | Nuevo. Expansión con toda la tarjeta, controles que no la contraen, cierre al perder el foco o al pulsar fuera, umbral visible solo si es inválido, color sin texto cuando es válido, estados visuales, avisos y temática eliminada. |
 | `frontend/test/live/LiveSessionStartForm.test.jsx` | Nuevo. Temática, nota, alta inline, validación, carga/error y cancelación. |
 | `frontend/test/live/liveTimerFlow.test.jsx` | Nuevo. Flujo integrado en `App`: iniciar, cambiar de pestaña, finalizar, descartar, restaurar (incluida la recarga con el formulario final abierto) y guardar. |
 | `frontend/test/sessions/SessionForm.test.jsx` | Añadir casos de formulario final con duración bloqueada y fecha/temática/nota editables. |
@@ -336,7 +346,7 @@ Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadíst
 - **Ancho fijo de 360 px para la tarjeta.** Queda a 14 px de los 374 px de la fila de acciones y no depende de medir el DOM. Alternativa descartada: calcular el ancho de la cabecera con JavaScript, que añade complejidad y se desincroniza al redimensionar.
 - **Estado a la izquierda y nombre/reloj a la derecha.** La tarjeta queda apaisada, con la información principal (tema y tiempo) en el lado de lectura natural y el estado como etiqueta de un vistazo a la izquierda. Alternativa descartada: mantener todo en una columna, que hacía la tarjeta más alta que ancha.
 - **Umbral solo cuando es inválido, sin ✓.** Ahorra una línea completa en el caso normal y el color verde basta como aviso cuando la duración es válida, tal como se decidió en la revisión. Alternativa descartada: mantener «Duración válida» o un ✓ con texto oculto, que añadía ruido y altura.
-- **Cierre al salir el foco.** La tarjeta expandida se recoge sola cuando el usuario pasa a otro elemento, sin dejar un panel grande tapando contenido. Se exceptúa mientras hay un diálogo del cronómetro abierto, porque el foco pasa al modal y la tarjeta debe seguir visible detrás. Alternativa descartada: cerrar solo con clic en la tarjeta, que dejaba el panel abierto al navegar con teclado.
+- **Cierre al salir el foco o al pulsar fuera.** La tarjeta expandida se recoge sola cuando el usuario pasa a otro elemento, sin dejar un panel grande tapando contenido. El `blur` no basta tras recargar: la tarjeta se expande sola por el aviso de restauración sin haber recibido el foco, así que un `pointerdown` fuera de la tarjeta también la contrae. Se exceptúa mientras hay un diálogo del cronómetro abierto, porque el foco pasa al modal y la tarjeta debe seguir visible detrás. Alternativa descartada: cerrar solo con clic en la tarjeta, que dejaba el panel abierto al navegar con teclado y tras restaurar.
 - **Animación del contenedor completo con `@keyframes`.** Cumple el efecto de apertura en toda la tarjeta sin animar solo el reloj. El `prefers-reduced-motion` global ya la reduce. Alternativa descartada: animar solo los controles, que no cubre la petición.
 - **Reservar la altura de la columna de acciones.** Mantiene la cabecera estable en móvil cuando el botón de inicio desaparece y deja un hueco que la tarjeta flotante aprovecha visualmente. Alternativa descartada: dejar que la columna encoja, que movería el contenido al iniciar el cronómetro.
 
@@ -354,7 +364,7 @@ Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadíst
 - **Múltiples pestañas del navegador.** Dos pestañas pueden escribir la misma clave y ganar la última. Está fuera de alcance; se documenta la suposición de una sola pestaña activa.
 - **El panel flotante tapa contenido.** Al estar fuera del flujo, puede cubrir la parte derecha de las tarjetas o el inicio del contenido. Mitigación: en escritorio se ancla al hueco bajo las acciones, empieza contraído (≤ 96 px) y los controles compactos dejan la tarjeta abierta en ~110 px, por encima del filtro de fecha; al hacer scroll se desplaza con la página y deja de tapar. El usuario puede contraerlo.
 - **El panel flotante choca con los modales.** Mitigación: `z-index` de la tarjeta por debajo de `--z-modal`; el modal sigue recibiendo el foco y el panel queda detrás del fondo.
-- **El cierre por pérdida de foco compite con los diálogos del cronómetro.** Al abrir el formulario final o la confirmación de descarte el foco sale de la tarjeta; si se contrajera, incumpliría la regla de mantenerse expandida. Mitigación: la tarjeta recibe si hay un diálogo del cronómetro abierto y no aplica el cierre automático en ese caso; se cubre con test de `App` y de componente.
+- **El cierre automático compite con los diálogos del cronómetro.** Al abrir el formulario final o la confirmación de descarte el foco sale de la tarjeta y el `pointerdown` del modal cae fuera de ella; si se contrajera, incumpliría la regla de mantenerse expandida. Mitigación: con un diálogo del cronómetro abierto (`keepExpanded`) no se aplica ni el cierre por `blur` ni el de `pointerdown`; se cubre con test de `App` y de componente.
 - **Tests de layout dependientes del viewport.** Mitigación: Playwright con viewports fijos (900 px y 375 px), tolerancias de 1-2 px y comprobaciones de `scrollWidth`/`scrollHeight`.
 - **Regresión de la cabecera en otras vistas.** Mover las pestañas dentro de la cabecera afecta a Inicio, Historial y Estadísticas. Mitigación: ejecutar `App.test.jsx`, la suite de navegación y los E2E existentes; comprobar que el `tablist` sigue siendo accesible y que la navegación por hash no cambia.
 
@@ -376,7 +386,7 @@ Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadíst
 | RF-3 | `LiveSessionStartForm`: catálogo vacío desactiva «Empezar» y permite crear; error de carga con «Reintentar». |
 | RF-4 | `App`: al confirmar cierra el formulario, oculta el botón, muestra la tarjeta flotante con el nombre vigente y `00:00:00`; no llama a `POST /api/sessions`. |
 | RF-5 | `App` y `LiveSessionStartForm`: cancelar no crea cronómetro ni clase; la temática creada sigue en el catálogo. |
-| RF-6 | `LiveTimerCard`: empieza contraída; expande/contrae con clic en cualquier zona fuera de los controles y con teclado; los controles no la contraen; se contrae al salir el foco y no lo hace con un diálogo abierto; el nombre cambia tras renombrar; la clase expandida activa la animación. |
+| RF-6 | `LiveTimerCard` y E2E: empieza contraída; expande/contrae con clic en cualquier zona fuera de los controles y con teclado; los controles no la contraen; se contrae al salir el foco y al pulsar fuera —también cuando se expandió sola al restaurar sin recibir foco— y no lo hace con un diálogo abierto; el nombre cambia tras renombrar; la clase expandida activa la animación. |
 | RF-7 | `useLiveTimer` y `LiveTimerCard`: el reloj avanza cada segundo con formato `HH:MM:SS`; `styles.test.js` comprueba dígitos tabulares/monoespaciados. |
 | RF-8 | `useLiveTimer` y `LiveTimerCard`: «Pausar» detiene el incremento y muestra «Continuar». |
 | RF-9 | `useLiveTimer` y `LiveTimerCard`: «Continuar» reanuda desde el tiempo acumulado y muestra «Pausar». |
@@ -390,7 +400,7 @@ Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadíst
 | RF-17 | `App`: si el guardado falla, el formulario sigue abierto con el error y el cronómetro en pausa; cancelar aplica RF-15. |
 | RF-18 | `useLiveTimer` y `LiveTimerCard`: al llegar a 23:59 se detiene, avisa, no permite continuar y deja «Finalizar» y «Descartar»; cancelar no reanuda. |
 | RF-19 | `liveTimerStorage` y `useLiveTimer`: guarda cada segundo visible y cada minuto oculto, y en iniciar/reanudar/pausar/detener/abrir diálogos/ocultar/congelar/cerrar; si el almacén falla, avisa y sigue en memoria. |
-| RF-20 | `App` y `useLiveTimer`: restaurar en marcha → pausa con aviso y tarjeta expandida; restaurar en pausa → pausa sin aviso; restaurar 23:59 → detenido con aviso. |
+| RF-20 | `App` y `useLiveTimer`: restaurar en marcha → pausa con aviso y tarjeta expandida; el aviso se retira al pulsar «Continuar»; restaurar en pausa → pausa sin aviso; restaurar 23:59 → detenido con aviso. |
 | RF-20 (caso límite) | `App` y `useLiveTimer`: recargar con el formulario final abierto no lo reabre, descarta los cambios escritos y restaura la tarjeta en pausa (con aviso si el estado guardado era «en marcha»). |
 | RF-21 | `liveTimerStorage`: estado incompleto, tipos incorrectos, fecha irreal, nota >500 o tiempo fuera de 0–86 340 se ignora y borra; <15 min y temática inexistente son válidos. |
 | RF-22 | `useLiveTimer` y `liveTimerStorage`: descartar o guardar elimina la clave del almacén. |
@@ -403,7 +413,7 @@ Para que la tarjeta abierta no tape el filtro de fecha de Inicio ni de Estadíst
 | RF-29 | `LiveTimerCard`: 14:29 → tarjeta roja y texto «Menos de 15 min» encima del estado; 14:30 → verde, sin ese texto ni ningún símbolo adicional; el color verde es el aviso. |
 | RF-30 | `App`, `LiveTimerCard`, `styles` y E2E: la tarjeta es un panel fuera del flujo, anclado al documento; iniciar, pausar, expandir o contraer no mueve la cabecera, las pestañas ni el contenido, y al hacer scroll la tarjeta se desplaza con la página. |
 | RF-31 | `App`, `styles` y E2E: la separación subtítulo-pestañas es la misma con y sin el botón de inicio y con y sin la tarjeta. |
-| NFR accesibilidad | `App` y `LiveTimerCard`: `aria-expanded`, nombres accesibles, reloj sin anuncio continuo (`aria-live="off"`), estado y umbral con `role="status"`, toda la tarjeta responde al clic salvo los controles, cierre al salir el foco con excepción de diálogos abiertos, animación reducida con `prefers-reduced-motion`, foco en el primer control y retorno al botón de inicio al terminar. |
+| NFR accesibilidad | `App` y `LiveTimerCard`: `aria-expanded`, nombres accesibles, reloj sin anuncio continuo (`aria-live="off"`), estado y umbral con `role="status"`, toda la tarjeta responde al clic salvo los controles, cierre al salir el foco o al pulsar fuera con excepción de diálogos abiertos, animación reducida con `prefers-reduced-motion`, foco en el primer control y retorno al botón de inicio al terminar. |
 | NFR móvil y presentación | `styles.test.js`, E2E y comprobación manual: 375 px sin scroll horizontal, tarjeta abajo, disposición apaisada (estado a la izquierda, nombre/reloj a la derecha), dígitos monoespaciados/tabulares, sin fuentes externas, contraste suficiente, ancho de 360 px, controles compactos de 36 px, altura ≤ 96 px contraída y ≤ 140 px expandida (~110 px), y sin tapar el filtro de fecha a 900 px. |
 
 ## Orden de implementación

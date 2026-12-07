@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { DataRefreshProvider } from '../../src/context/DataRefreshContext.jsx';
@@ -44,5 +44,26 @@ describe('StatsDashboard · aviso de recorte (RF-11)', () => {
 
     expect(await screen.findByText('Meta de hoy')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+describe('StatsDashboard · fecha de referencia', () => {
+  it('permite elegir la fecha que enfoca las tarjetas', async () => {
+    statsApiMock.get.mockResolvedValue(buildStats());
+
+    renderDashboard();
+
+    const input = await screen.findByLabelText('Fecha de referencia');
+    expect(input.closest('.period-filter').classList.contains('period-filter--end')).toBe(true);
+    fireEvent.change(input, { target: { value: '2026-10-15' } });
+
+    await waitFor(() =>
+      expect(statsApiMock.get).toHaveBeenLastCalledWith(
+        expect.objectContaining({ date: '2026-10-15' }),
+      ),
+    );
+    expect(input.value).toBe('2026-10-15');
+    expect(screen.getByText(/Mostrando datos del/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Deshacer' })).toBeTruthy();
   });
 });

@@ -289,6 +289,21 @@ describe('App · cronómetro en vivo', () => {
     expect(sessionsApiMock.create).not.toHaveBeenCalled();
   });
 
+  it('el aviso de restauración desaparece al pulsar Continuar y vuelve a contar', async () => {
+    seedTimer({ status: 'running', accumulatedSeconds: 90 });
+
+    renderApp();
+    expect(await screen.findByText(/El cronómetro se ha restaurado en pausa/)).toBeTruthy();
+
+    fireEvent.click(within(card()).getByRole('button', { name: 'Continuar' }));
+
+    expect(screen.queryByText(/El cronómetro se ha restaurado en pausa/)).toBeNull();
+    expect(within(card()).getByText('En marcha')).toBeTruthy();
+
+    advance(1000);
+    expect(clock()).toBe('00:01:31');
+  });
+
   it('restaura el máximo detenido, con aviso y la tarjeta expandida', async () => {
     seedTimer({ status: 'paused', accumulatedSeconds: MAX_SECONDS });
 

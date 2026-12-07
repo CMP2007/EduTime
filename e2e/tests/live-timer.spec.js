@@ -60,6 +60,13 @@ test('inicia, pausa, continúa, recarga, cruza el umbral y finaliza la clase', a
   await expect(restored.getByRole('timer')).toHaveText('00:14:30');
   await expect(restored.getByText('En pausa', { exact: true })).toBeVisible();
 
+  // Tras recargar la tarjeta está expandida sin foco; un clic fuera la contrae.
+  await page.getByRole('heading', { name: 'StudyTrack' }).click();
+  await expect(
+    restored.getByRole('button', { name: 'Expandir controles del cronómetro' }),
+  ).toBeVisible();
+
+  await restored.getByRole('button', { name: 'Expandir controles del cronómetro' }).click();
   await restored.getByRole('button', { name: 'Finalizar' }).click();
   const dialog = page.getByRole('dialog', { name: 'Finalizar clase' });
   await expect(dialog).toBeVisible();

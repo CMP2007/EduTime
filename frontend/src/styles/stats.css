@@ -8,6 +8,11 @@
   margin-bottom: 16px;
 }
 
+/* En Inicio solo se muestra la fecha, así que se alinea como en Estadísticas. */
+.period-filter--end {
+  justify-content: flex-end;
+}
+
 .segmented {
   display: inline-flex;
   flex-wrap: wrap;

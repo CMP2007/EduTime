@@ -242,6 +242,8 @@ export function useLiveTimer() {
     if (!current || current.status !== 'paused') return;
 
     restoreStatus(current.baseSeconds, 'running');
+    // El aviso de restauración solo tiene sentido mientras está en pausa.
+    setRestoreNotice('');
     setMinimumNotice('');
   }, [restoreStatus]);
 

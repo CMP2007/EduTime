@@ -139,6 +139,25 @@ describe('LiveTimerCard · expansión y controles', () => {
     ).toBe('true');
   });
 
+  it('se contrae al pulsar fuera aunque no haya recibido el foco (restauración tras recargar)', async () => {
+    await renderReadyCard({ restoreNotice: RESTORE_NOTICE });
+    const card = screen.getByRole('region', { name: 'Cronómetro de clase en vivo' });
+
+    expect(
+      screen.getByRole('button', { name: 'Contraer controles del cronómetro' }),
+    ).toBeTruthy();
+
+    fireEvent.pointerDown(card);
+    expect(
+      screen.getByRole('button', { name: 'Contraer controles del cronómetro' }),
+    ).toBeTruthy();
+
+    fireEvent.pointerDown(document.body);
+    expect(
+      screen.getByRole('button', { name: 'Expandir controles del cronómetro' }),
+    ).toBeTruthy();
+  });
+
   it('no se contrae al perder el foco mientras un diálogo del cronómetro está abierto', async () => {
     const { view } = await renderReadyCard();
     view.rerender(
@@ -157,6 +176,7 @@ describe('LiveTimerCard · expansión y controles', () => {
     const card = screen.getByRole('region', { name: 'Cronómetro de clase en vivo' });
 
     fireEvent.focusOut(card, { relatedTarget: document.body });
+    fireEvent.pointerDown(document.body);
 
     expect(
       screen.getByRole('button', { name: 'Contraer controles del cronómetro' })

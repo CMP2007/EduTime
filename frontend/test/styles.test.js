@@ -327,6 +327,14 @@ describe('notas y alineación de la fila (RF-9, RF-16, RF-19 y RF-20)', () => {
   });
 });
 
+describe('fecha de referencia de Inicio', () => {
+  it('alinea a la derecha el selector cuando no hay botones de periodo', () => {
+    const stats = cssSource('stats.css');
+
+    expect(ruleBody(stats, '.period-filter--end')).toContain('justify-content: flex-end');
+  });
+});
+
 describe('cronómetro en vivo (spec 011)', () => {
   it('usa dígitos monoespaciados y tabulares sin fuentes externas', () => {
     const live = cssSource('live.css');
@@ -382,6 +390,15 @@ describe('cronómetro en vivo (spec 011)', () => {
     expect(ruleBody(live, '.live-timer__main')).toContain('display: flex');
     expect(ruleBody(live, '.live-timer__side')).toContain('flex-direction: column');
     expect(ruleBody(live, '.live-timer__toggle')).toContain('align-items: flex-end');
+  });
+
+  it('usa una sombra propia más suave que la de los modales', () => {
+    const live = cssSource('live.css');
+    const card = ruleBody(live, '.live-timer');
+
+    expect(rootMatch[1]).toContain('--live-timer-shadow:');
+    expect(card).toContain('box-shadow: var(--live-timer-shadow)');
+    expect(card).not.toContain('var(--modal-shadow)');
   });
 
   it('anima la tarjeta completa y respeta la preferencia de movimiento reducido', () => {

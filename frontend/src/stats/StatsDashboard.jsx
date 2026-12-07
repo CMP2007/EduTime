@@ -6,7 +6,7 @@ import { useStats } from './useStats.js';
 import ActivityDaysCard from './ActivityDaysCard.jsx';
 import ActivityHeatmap from './ActivityHeatmap.jsx';
 import GoalTodayCard from './GoalTodayCard.jsx';
-import { PERIOD_OPTIONS } from './PeriodFilter.jsx';
+import PeriodFilter, { PERIOD_OPTIONS } from './PeriodFilter.jsx';
 import StreakCard from './StreakCard.jsx';
 import WeeklyHoursCard from './WeeklyHoursCard.jsx';
 
@@ -31,6 +31,13 @@ function StatsDashboard() {
 
   return (
     <div className="dashboard">
+      <PeriodFilter
+        period="week"
+        date={referenceDate}
+        showPeriod={false}
+        onChange={({ date }) => setSelectedDate(date || null)}
+      />
+
       {selectedDate && (
         <div className="selection-banner">
           <span>

@@ -23,7 +23,7 @@ Aplicación para el **control de tus horas de estudio**.
   final y no envía el cronómetro al servidor.
 - Al eliminar una temática con clases se pregunta si reasignarlas a otra temática o eliminarlas junto
   con ella.
-- **Inicio**: meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap).
+- **Inicio**: selector de fecha de referencia alineado a la derecha, que enfoca las tarjetas y el calendario; meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap).
 - **Historial**: listado completo con filtros por fecha, por temática y búsqueda en las observaciones; editar y eliminar (con confirmación). Las observaciones se muestran en una línea con desvanecido y un control «Mostrar más»/«Mostrar menos» cuando no caben; la vista expandida conserva los saltos de línea y el control solo aparece si el texto no cabe.
 - **Estadísticas**: horas por periodo (día, semana, mes, 3/6/12 meses y año), horas por temática, clase más larga y totales históricos.
 - **Direcciones de pestaña**: cada pestaña tiene una URL propia (`#/inicio`, `#/historial` y `#/estadisticas`).
@@ -70,13 +70,14 @@ Aplicación para el **control de tus horas de estudio**.
 - La tarjeta es un **panel flotante apaisado**: en escritorio ocupa el mismo hueco que el botón de
   inicio (borde superior y derecho alineados), pero fuera del flujo y anclada a esa posición del
   documento, así que se desplaza con la página al hacer scroll en vez de acompañar al usuario;
-  en móvil se muestra abajo a todo lo ancho. Su aparición, expansión y cierre no mueven la
-  cabecera, las pestañas ni el contenido. Contraída muestra el estado a la izquierda y el tema con
-  el reloj a la derecha; al expandirse conserva esa distribución y añade los botones en una fila al
-  pie.
+  en móvil se muestra abajo a todo lo ancho. Usa una **sombra propia más suave** que la de los
+  modales. Su aparición, expansión y cierre no mueven la cabecera, las pestañas ni el contenido.
+  Contraída muestra el estado a la izquierda y el tema con el reloj a la derecha; al expandirse
+  conserva esa distribución y añade los botones en una fila al pie.
 - Se expande y contrae al pulsar cualquier zona de la tarjeta salvo sus controles, y se recoge sola
-  cuando el foco sale de ella (salvo mientras el formulario final o la confirmación de descarte están
-  abiertos). El botón de expansión mantiene el teclado y `aria-expanded`.
+  cuando el foco sale de ella o cuando se pulsa fuera, también si se ha expandido automáticamente
+  tras recargar y no tenía el foco (salvo mientras el formulario final o la confirmación de descarte
+  están abiertos). El botón de expansión mantiene el teclado y `aria-expanded`.
 - El **umbral** se comunica así: con menos de 15 minutos se muestra «Menos de 15 min» encima del
   estado; con duración válida no hay texto ni símbolo, solo el **color verde** de la tarjeta.
 - El estado (temática, nota, fecha de inicio, tiempo acumulado y si estaba en marcha o en pausa) se
@@ -86,8 +87,9 @@ Aplicación para el **control de tus horas de estudio**.
   navegador puede espaciar el guardado en segundo plano, así que la pérdida esperada es como máximo
   el último segundo visible o el último minuto oculto.
 - Al recargar se restaura **siempre en pausa** (nunca se reanuda solo) con el último tiempo guardado.
-  Un estado corrupto o inválido se descarta y no muestra tarjeta. No hay servidor, sincronización
-  entre dispositivos ni entre pestañas del mismo navegador.
+  Si estaba en marcha, muestra el aviso de restauración y lo retira al pulsar **Continuar**. Un estado
+  corrupto o inválido se descarta y no muestra tarjeta. No hay servidor, sincronización entre
+  dispositivos ni entre pestañas del mismo navegador.
 
 ## Modelo (resumen)
 

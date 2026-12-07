@@ -38,7 +38,8 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
-  box-shadow: var(--modal-shadow);
+  /* Sombra propia más suave: al expandirse no debe oscurecer el filtro inferior. */
+  box-shadow: var(--live-timer-shadow);
   animation: live-timer-collapse 0.16s ease-out;
 }
 

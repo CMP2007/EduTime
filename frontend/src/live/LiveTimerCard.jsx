@@ -39,6 +39,21 @@ function LiveTimerCard({
     if (restoreNotice || maxNotice || keepExpanded) setExpanded(true);
   }, [restoreNotice, maxNotice, keepExpanded]);
 
+  // Al restaurar tras recargar, la tarjeta se expande sin recibir el foco, así
+  // que el `blur` no puede cerrarla. Un clic fuera también debe contraerla.
+  useEffect(() => {
+    if (!expanded) return undefined;
+
+    function handlePointerDown(event) {
+      if (keepExpanded) return;
+      if (cardRef.current?.contains(event.target)) return;
+      setExpanded(false);
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [expanded, keepExpanded]);
+
   const theme = themes.find((candidate) => candidate.id === timer.themeId);
   const themeMissing = loaded && !themesError && !theme;
   const themeName = theme?.name ?? (themeMissing ? 'Temática eliminada' : 'Cargando temática…');

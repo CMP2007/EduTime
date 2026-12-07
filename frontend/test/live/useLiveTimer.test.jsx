@@ -363,6 +363,21 @@ describe('useLiveTimer · restauración', () => {
     expect(screen.getByTestId('restore').textContent).toBe('');
   });
 
+  it('al continuar desaparece el aviso de restauración y vuelve a contar', () => {
+    seedStorage(storedTimer({ status: 'running', accumulatedSeconds: 90 }));
+
+    renderTimer();
+    expect(screen.getByTestId('restore').textContent).toBe(RESTORE_NOTICE);
+
+    click('resume');
+
+    expect(screen.getByTestId('restore').textContent).toBe('');
+    expect(screen.getByTestId('status').textContent).toBe('running');
+
+    advance(1000);
+    expect(screen.getByTestId('display').textContent).toBe('00:01:31');
+  });
+
   it('restaura el máximo como detenido con aviso', () => {
     seedStorage(storedTimer({ status: 'paused', accumulatedSeconds: MAX_SECONDS }));
 
