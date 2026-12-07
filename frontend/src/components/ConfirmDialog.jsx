@@ -14,7 +14,14 @@ function ConfirmDialog({
   if (!open) return null;
 
   return (
-    <Modal title={title} onClose={onCancel} labelledBy="confirm-dialog-title" size="sm">
+    <Modal
+      title={title}
+      onClose={onCancel}
+      labelledBy="confirm-dialog-title"
+      size="sm"
+      variant="confirm"
+    >
+      <span className="confirm__icon" aria-hidden="true">!</span>
       <p className="confirm__message">{message}</p>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="modal__actions">

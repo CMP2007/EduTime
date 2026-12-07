@@ -37,13 +37,24 @@
 }
 
 .modal__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
   border: 0;
+  border-radius: 8px;
   background: transparent;
-  font-size: 1.6rem;
+  font-size: 1.5rem;
   line-height: 1;
   color: var(--muted);
   cursor: pointer;
-  padding: 0 4px;
+  padding: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.modal__close:hover {
+  background: var(--surface-muted);
+  color: var(--text);
 }
 
 .modal__body {
@@ -59,4 +70,60 @@
 
 .confirm__message {
   margin: 0 0 8px;
+}
+
+/* Diálogo de confirmación: contenido centrado y con más aire. */
+.modal--confirm .modal__header {
+  position: relative;
+  justify-content: center;
+  padding: 22px 52px 0;
+}
+
+.modal--confirm .modal__title {
+  text-align: center;
+}
+
+.modal--confirm .modal__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.modal--confirm .modal__body {
+  padding-top: 16px;
+  text-align: center;
+}
+
+.confirm__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.modal--confirm .confirm__message {
+  max-width: 34ch;
+  margin: 0 auto 18px;
+  color: var(--text-soft);
+  line-height: 1.55;
+}
+
+.modal--confirm .error {
+  margin-bottom: 12px;
+}
+
+.modal--confirm .modal__actions {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.modal--confirm .modal__actions .button {
+  min-width: 120px;
 }

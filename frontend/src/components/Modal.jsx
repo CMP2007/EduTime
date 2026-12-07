@@ -36,7 +36,7 @@ function getFocusableElements(root) {
   });
 }
 
-function Modal({ title, onClose, children, labelledBy, size = 'md' }) {
+function Modal({ title, onClose, children, labelledBy, size = 'md', variant }) {
   const generatedId = useId();
   const titleId = labelledBy ?? generatedId;
   const dialogRef = useRef(null);
@@ -132,7 +132,14 @@ function Modal({ title, onClose, children, labelledBy, size = 'md' }) {
 
   return (
     <div className="modal-overlay" role="presentation">
-      <div ref={dialogRef} className={`modal modal--${size}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div
+        ref={dialogRef}
+        className={`modal modal--${size}${variant ? ` modal--${variant}` : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <header className="modal__header">
           <h2 id={titleId} className="modal__title">{title}</h2>
           <button type="button" className="modal__close" onClick={onClose} aria-label="Cerrar">×</button>
