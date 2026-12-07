@@ -9,7 +9,7 @@ import ThemeSelect from '../themes/ThemeSelect.jsx';
 import { useThemes } from '../themes/useThemes.js';
 
 function emptyForm() {
-  return { themeId: '', date: todayString(), hours: 0, minutes: 0, notes: '' };
+  return { themeId: '', date: todayString(), hours: '', minutes: '', notes: '' };
 }
 
 function toForm(session, initialValues) {
@@ -240,6 +240,7 @@ function SessionForm({
                     min="0"
                     max="23"
                     value={form.hours}
+                    placeholder="0"
                     onChange={(event) => update('hours', event.target.value)}
                     aria-invalid={durationFields.includes('hours') ? 'true' : undefined}
                   />
@@ -252,6 +253,7 @@ function SessionForm({
                     min="0"
                     max="59"
                     value={form.minutes}
+                    placeholder="0"
                     onChange={(event) => update('minutes', event.target.value)}
                     aria-invalid={durationFields.includes('minutes') ? 'true' : undefined}
                   />
