@@ -415,7 +415,10 @@ describe('cronómetro en vivo (spec 011)', () => {
     expect(clock).toContain('font-variant-numeric: tabular-nums');
     expect(clock).toContain('monospace');
     expect(styles).not.toContain('@font-face');
-    expect(styles).not.toMatch(/fonts\.googleapis|https?:\/\//);
+    // El SVG del selector es un data URI con el namespace de SVG en su interior;
+    // no es una fuente ni una hoja externa, así que se excluye de la guarda.
+    const withoutInlineSvg = styles.replace(/url\("data:[^"]*"\)/g, '');
+    expect(withoutInlineSvg).not.toMatch(/fonts\.googleapis|https?:\/\//);
   });
 
   it('define el verde suave y el ancho de la tarjeta en los tokens y los usa', () => {

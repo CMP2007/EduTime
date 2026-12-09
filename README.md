@@ -23,13 +23,14 @@ Aplicación para el **control de tus horas de estudio**.
   final y no envía el cronómetro al servidor.
 - Al eliminar una temática con clases se pregunta si reasignarlas a otra temática o eliminarlas junto
   con ella.
-- **Inicio**: selector de fecha de referencia alineado a la derecha, que enfoca las tarjetas y el calendario; meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap). El calendario adapta el tamaño de sus recuadros al periodo elegido (semana, 2 semanas, mes, 3/6/12 meses y año), aprovecha el ancho del panel sin desbordar (2 semanas usa el 78 % y el mes tiene un tope de 36 px) y resalta el día de hoy con un borde propio. Rotula los días de la semana (cabecera de columnas en semana, 2 semanas y mes; columna a la izquierda en los periodos agrupados por mes) y, en el mes, reparte las semanas en dos por fila; en los periodos de varios meses cada día se queda en su mes aunque la columna semanal quede incompleta.
+- **Inicio**: selector de fecha de referencia alineado a la derecha, que enfoca las tarjetas y el calendario; meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap). El calendario adapta el tamaño de sus recuadros al periodo elegido (semana, 2 semanas, mes, 3/6/12 meses y año), aprovecha el ancho del panel sin desbordar (2 semanas usa el 78 % y el mes tiene un tope de 36 px) y resalta el día de hoy con un borde propio. Rotula los días de la semana (cabecera de columnas en semana, 2 semanas y mes; columna a la izquierda en los periodos agrupados por mes) y, en el mes, reparte las semanas en dos por fila; en los periodos de varios meses cada día se queda en su mes aunque la columna semanal quede incompleta. El rango elegido se recuerda entre visitas.
 - **Historial**: listado completo con filtros por fecha, por temática y búsqueda en las observaciones; editar y eliminar (con confirmación). Las observaciones se muestran en una línea con desvanecido y un control «Mostrar más»/«Mostrar menos» cuando no caben; la vista expandida conserva los saltos de línea y el control solo aparece si el texto no cabe.
-- **Estadísticas**: horas por periodo (día, semana, 2 semanas, mes, 3/6/12 meses y año), horas por temática, clase más larga y totales históricos. El selector distingue «Últimos 12 meses» de «Año natural (ene–dic)».
+- **Estadísticas**: horas por periodo (día, semana, 2 semanas, mes, 3/6/12 meses y año), horas por temática, clase más larga y totales históricos. El selector distingue «Últimos 12 meses» de «Año natural (ene–dic)». El periodo elegido se recuerda entre visitas.
 - **Direcciones de pestaña**: cada pestaña tiene una URL propia (`#/inicio`, `#/historial` y `#/estadisticas`).
   Se puede recargar o compartir el enlace de una pestaña y Atrás/Adelante recorren las pestañas
   visitadas; una dirección vacía o desconocida abre Inicio sin dejar una entrada inútil. Los filtros y
-  el periodo no se guardan en la URL.
+  la fecha de referencia no se guardan en la URL ni se recuerdan; el periodo elegido en Inicio y
+  Estadísticas se recuerda en el navegador (localStorage).
 - **Datos de ejemplo**: si la aplicación está vacía, se ofrece cargarlos; no se escriben hasta que el
   usuario los acepta y nunca se mezclan con clases existentes.
 - **Accesibilidad y móvil**: los controles tienen un anillo de foco visible solo al navegar con

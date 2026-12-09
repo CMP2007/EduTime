@@ -277,7 +277,7 @@ describe('App · navegación por URL', () => {
     expect(screen.getByLabelText('Desde').value).toBe('');
   });
 
-  it('no refleja el periodo de estadísticas en la dirección y lo reinicia al remontar', async () => {
+  it('no refleja el periodo de estadísticas en la dirección y lo recuerda al remontar', async () => {
     const view = renderApp();
     fireEvent.click(screen.getByRole('tab', { name: 'Estadísticas' }));
 
@@ -287,8 +287,8 @@ describe('App · navegación por URL', () => {
     view.unmount();
     renderApp();
 
-    expect(screen.getByRole('button', { name: 'Semana' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Mes' }).getAttribute('aria-pressed')).toBe('false');
+    expect(screen.getByRole('button', { name: 'Mes' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: 'Semana' }).getAttribute('aria-pressed')).toBe('false');
   });
 });
 

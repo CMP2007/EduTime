@@ -119,3 +119,42 @@ describe('StatsDashboard · rango del calendario', () => {
     expect(todayCell.getAttribute('title')).toContain('15 oct 2026');
   });
 });
+
+describe('StatsDashboard · rango recordado', () => {
+  it('arranca con el rango guardado y lo pide a la API', async () => {
+    window.localStorage.setItem('studytrack.period.home.v1', 'month');
+    statsApiMock.get.mockResolvedValue(buildStats());
+
+    renderDashboard();
+
+    const select = await screen.findByLabelText('Rango');
+    expect(select.value).toBe('month');
+    await waitFor(() =>
+      expect(statsApiMock.get).toHaveBeenLastCalledWith(
+        expect.objectContaining({ heatmap: 'month' }),
+      ),
+    );
+  });
+
+  it('guarda el rango al cambiarlo sin tocar el de Estadísticas', async () => {
+    statsApiMock.get.mockResolvedValue(buildStats());
+
+    renderDashboard();
+
+    const select = await screen.findByLabelText('Rango');
+    fireEvent.change(select, { target: { value: '3m' } });
+
+    expect(window.localStorage.getItem('studytrack.period.home.v1')).toBe('3m');
+    expect(window.localStorage.getItem('studytrack.period.stats.v1')).toBe(null);
+  });
+
+  it('ignora un día suelto guardado para Inicio', async () => {
+    window.localStorage.setItem('studytrack.period.home.v1', 'day');
+    statsApiMock.get.mockResolvedValue(buildStats());
+
+    renderDashboard();
+
+    const select = await screen.findByLabelText('Rango');
+    expect(select.value).toBe('week');
+  });
+});

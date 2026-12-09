@@ -191,3 +191,44 @@ describe('StatsPanel', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 });
+
+describe('StatsPanel · periodo recordado', () => {
+  it('arranca con el periodo guardado y lo pide a la API', async () => {
+    window.localStorage.setItem('studytrack.period.stats.v1', 'month');
+    statsApiMock.get.mockResolvedValue(buildStats());
+    sessionsApiMock.list.mockResolvedValue([]);
+
+    renderPanel();
+
+    const group = await screen.findByRole('group', { name: 'Periodo' });
+    const month = [...group.querySelectorAll('button')].find(
+      (button) => button.textContent === 'Mes',
+    );
+
+    expect(month.getAttribute('aria-pressed')).toBe('true');
+    await waitFor(() =>
+      expect(statsApiMock.get).toHaveBeenLastCalledWith(
+        expect.objectContaining({ period: 'month' }),
+      ),
+    );
+  });
+
+  it('guarda el periodo al elegirlo, pero no la fecha de referencia', async () => {
+    statsApiMock.get.mockResolvedValue(buildStats());
+    sessionsApiMock.list.mockResolvedValue([]);
+
+    renderPanel();
+
+    await screen.findByRole('group', { name: 'Periodo' });
+    fireEvent.click(screen.getByRole('button', { name: '2 semanas' }));
+
+    expect(window.localStorage.getItem('studytrack.period.stats.v1')).toBe('2w');
+    expect(window.localStorage.getItem('studytrack.period.home.v1')).toBe(null);
+
+    fireEvent.change(screen.getByLabelText('Fecha de referencia'), {
+      target: { value: '2026-10-15' },
+    });
+
+    expect(window.localStorage.getItem('studytrack.period.stats.v1')).toBe('2w');
+  });
+});

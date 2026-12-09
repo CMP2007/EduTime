@@ -7,6 +7,7 @@ import ActivityDaysCard from './ActivityDaysCard.jsx';
 import ActivityHeatmap from './ActivityHeatmap.jsx';
 import GoalTodayCard from './GoalTodayCard.jsx';
 import PeriodFilter, { PERIOD_OPTIONS } from './PeriodFilter.jsx';
+import { readStoredPeriod, saveStoredPeriod } from './periodPreference.js';
 import StreakCard from './StreakCard.jsx';
 import { useHeatmapWidth } from './useHeatmapWidth.js';
 import WeeklyHoursCard from './WeeklyHoursCard.jsx';
@@ -15,9 +16,15 @@ const HEATMAP_OPTIONS = PERIOD_OPTIONS.filter((option) => option.key !== 'day');
 
 /** Pestaña Inicio: resumen y calendario. Al elegir un día, las tarjetas se enfocan en él. */
 function StatsDashboard() {
-  const [heatmapRange, setHeatmapRange] = useState('week');
+  const [heatmapRange, setHeatmapRange] = useState(() => readStoredPeriod('home'));
   const [selectedDate, setSelectedDate] = useState(null);
   const { ref: gridRef, width: availableWidth } = useHeatmapWidth();
+
+  function handleHeatmapRangeChange(event) {
+    const nextRange = event.target.value;
+    setHeatmapRange(nextRange);
+    saveStoredPeriod('home', nextRange);
+  }
 
   const referenceDate = selectedDate || todayString();
   const { stats, loading, error } = useStats({
@@ -73,7 +80,7 @@ function StatsDashboard() {
             </header>
             <label className="field">
               <span className="field__label">Rango</span>
-              <select className="control control--select" value={heatmapRange} onChange={(event) => setHeatmapRange(event.target.value)}>
+              <select className="control control--select" value={heatmapRange} onChange={handleHeatmapRangeChange}>
                 {HEATMAP_OPTIONS.map((option) => (
                   <option key={option.key} value={option.key}>
                     {option.label}

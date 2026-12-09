@@ -7,12 +7,16 @@ import { todayString } from '../utils/date.js';
 import { formatMinutes } from '../utils/time.js';
 import LongestClassCard from './LongestClassCard.jsx';
 import PeriodFilter from './PeriodFilter.jsx';
+import { readStoredPeriod, saveStoredPeriod } from './periodPreference.js';
 import SubjectBreakdown from './SubjectBreakdown.jsx';
 import { useStats } from './useStats.js';
 
 /** Pestaña Estadísticas: métricas por periodo y registros anteriores. */
 function StatsPanel({ onEdit, onDelete }) {
-  const [filter, setFilter] = useState({ period: 'week', date: todayString() });
+  const [filter, setFilter] = useState(() => ({
+    period: readStoredPeriod('stats'),
+    date: todayString(),
+  }));
   const { stats, loading, error } = useStats({
     period: filter.period,
     date: filter.date,
@@ -29,9 +33,17 @@ function StatsPanel({ onEdit, onDelete }) {
     { enabled: Boolean(stats) },
   );
 
+  // Solo se persiste el periodo: la fecha de referencia es un filtro.
+  function handleFilterChange(nextFilter) {
+    if (nextFilter.period !== filter.period) {
+      saveStoredPeriod('stats', nextFilter.period);
+    }
+    setFilter(nextFilter);
+  }
+
   return (
     <div className="panel">
-      <PeriodFilter period={filter.period} date={filter.date} onChange={setFilter} />
+      <PeriodFilter period={filter.period} date={filter.date} onChange={handleFilterChange} />
 
       {error && <p className="error">{error}</p>}
       {!error && !stats && (

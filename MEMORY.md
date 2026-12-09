@@ -6,7 +6,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - v1 de StudyTrack funcionando: monorepo con frontend (React 19 + **Vite 8**) y backend (Node + Express 5). Pestañas: Inicio (tarjetas + heatmap), Historial (filtros, editar, eliminar) y Estadísticas (periodos, temáticas, clase más larga).
 - Persistencia en `backend/data/sessions.json` y `backend/data/themes.json` (ignorados por git): lectura única (single-flight), cola de escrituras, tmp único y fallo explícito si un fichero está corrupto o incoherente.
-- **Calidad**: 848 tests — 235 backend (`node --test`) + 559 frontend (Vitest + jsdom + Testing Library) + 29 del contrato + 12 de `domain-dates` + 9 de `domain-themes` + 4 de `domain-constants` — y ESLint en verde. La suite del backend pasa también con `TZ=Europe/Madrid`. Aparte, 34 tests E2E (`npm run test:e2e`), fuera de `npm test`.
+- **Calidad**: 862 tests — 235 backend (`node --test`) + 573 frontend (Vitest + jsdom + Testing Library) + 29 del contrato + 12 de `domain-dates` + 9 de `domain-themes` + 4 de `domain-constants` — y ESLint en verde. La suite del backend pasa también con `TZ=Europe/Madrid`. Aparte, 34 tests E2E (`npm run test:e2e`), fuera de `npm test`.
 - **Feature 001 (modal accesible)** resuelta; patrones aplicados (accesibilidad, foco, scroll, ErrorBoundary, ApiError).
 - **Feature 002 (contrato de datos)** implementada; B0-6 resuelto sin TypeScript.
 - **Feature 003 (red/proxy/CORS)** implementada y validada (corrección 2026-11-06): sin CORS en el backend, proxy con `/api` relativa y `.env` de la raíz, host local del frontend y del backend, errores de red en español. El layout a 375 px queda fuera de alcance. `DEUDA_TECNICA.md`: B1-6, B1-7, B1-10 y B1-11 resueltos; B11-7 registrado.
@@ -52,6 +52,8 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 
 - **Validación y cierre de la feature 013** (2026-12-09): la documentación se alineó con el comportamiento aprobado (2 semanas al 78 %, tope de 36 px y contraste `--heatmap-base`) y se añadieron 11 tests de regresión: dos semanas por fila en el mes, cabecera lun–dom, eje por grupo, separación de meses, 78 %/`row-gap`, tope y fondo base, y `sideWidth` en el reparto. `npm test` (559 frontend + 235 backend + 54 de paquetes) y `npm run lint` en verde; mutación por reversión con 5 reglas (reparto del mes, cabecera/eje, filtro por mes, 78 %/36 px/fondo y `sideWidth`), las 5 detectadas. Spec `implementada` y tareas `completada`.
 
+- **Periodo recordado por pestaña** (2026-12-09): Inicio y Estadísticas guardan su periodo en `localStorage` (`studytrack.period.home.v1` y `studytrack.period.stats.v1`), así que no vuelven a «Semana» al cambiar de pestaña ni al recargar. La fecha de referencia y los filtros no se persisten. `stats/periodPreference.js` valida al leer y al escribir (desconocido → `week`; Inicio rechaza `day`) y tolera un almacén no disponible. 9 tests de unidad + 5 de vista y la actualización de la prueba de remontaje de `App`; mutación de lectura y escritura detectada (6 y 4 fallos). Cambio directo aprobado sin spec; `npm test` (573 frontend + 235 backend + 54 de paquetes) y lint en verde. También se corrigió una falsa alarma preexistente de `styles.test.js`: el `data:` URI del SVG contiene `http://www.w3.org/2000/svg` y la guarda de fuentes externas lo confundía.
+
 ## Decisiones (y por qué)
 
 - Persistencia en JSON con `fs` (sin dependencias). Repositorio como **fábrica** (`createSessionsRepository(store)`) para simular en tests; single-flight, cola de escrituras, tmp único; fichero corrupto → **fallar**, no sobrescribir.
@@ -62,7 +64,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas: resume o elimina lo qu
 - `ErrorBoundary` como **clase** (React lo exige); excepción documentada en `AGENTS.md`. Sin `react-error-boundary` ni jest-dom.
 - **Skills de agente versionadas**: `.agents/skills/` y `skills-lock.json` se commitean.
 - **SDD operativo**: constitución en `docs/constitution.md`, guía operativa en `AGENTS.md`. Comandos SDD en `.opencode/commands/` con protocolos en `.opencode/commands/protocols/`. `/feature` es orquestador, con `/clarify`, `/validate`, `/statusSDD`, `/task` y `/change`.
-- **Enrutado por hash, sin router**: tres pestañas no justifican una dependencia; la URL solo lleva la pestaña (filtros y periodos no) y la normalización usa `replaceState` para no ensuciar el historial.
+- **Enrutado por hash, sin router**: tres pestañas no justifican una dependencia; la URL solo lleva la pestaña (los filtros no se guardan y el periodo se recuerda en `localStorage`) y la normalización usa `replaceState` para no ensuciar el historial.
 
 ## Aprendizajes y errores a evitar
 
