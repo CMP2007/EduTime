@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  DAY_AXIS_WIDTH,
   buildCalendarRows,
   buildWeekColumns,
   computeGroupedCellSize,
@@ -135,6 +136,24 @@ describe('computeGroupedCellSize', () => {
     const width = layoutWidth(THREE_MONTH_GROUPS, cellSize, 271);
 
     expect(cellSize).toBeGreaterThanOrEqual(14);
+    expect(width).toBeLessThanOrEqual(271);
+    expect(271 - width).toBeLessThanOrEqual(10);
+  });
+
+  it('cuenta el eje de días de cada grupo y reduce la celda para no desbordar', () => {
+    const withoutAxis = computeGroupedCellSize({
+      availableWidth: 271,
+      groups: THREE_MONTH_GROUPS,
+    });
+    const cellSize = computeGroupedCellSize({
+      availableWidth: 271,
+      groups: THREE_MONTH_GROUPS,
+      sideWidth: DAY_AXIS_WIDTH,
+    });
+    const width = layoutWidth(THREE_MONTH_GROUPS, cellSize, 271, DAY_AXIS_WIDTH);
+
+    expect(cellSize).toBeGreaterThanOrEqual(14);
+    expect(cellSize).toBeLessThan(withoutAxis);
     expect(width).toBeLessThanOrEqual(271);
     expect(271 - width).toBeLessThanOrEqual(10);
   });

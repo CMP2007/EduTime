@@ -9,7 +9,7 @@
 - `PERIODS` y `PERIOD_OPTIONS` viven en `packages/domain-constants` y los comparten el selector de Inicio (`HEATMAP_OPTIONS`) y el de Estadísticas (`PeriodFilter`). Añadir `2w` al catálogo lo muestra en ambos sin lógica extra.
 - `getRange` en `backend/src/utils/date.js` es la autoridad de los rangos. `stats.service.js` ya valida contra `PERIODS` y construye el heatmap enumerando días, así que el nuevo periodo solo necesita su caso de rango.
 - `useNoteLayout` es el precedente de `ResizeObserver` con fallback a `window.resize`; los tests de jsdom lo simulan.
-- `heatmap.css` tiene 159 líneas; el límite del proyecto es 200. Los estilos nuevos deben ser concisos.
+- `heatmap.css` tenía 159 líneas al planificar y 194 al cerrar; el límite del proyecto es 200. Los estilos nuevos deben ser concisos.
 - Los tests de frontend usan Vitest + jsdom y mockean `*.api.js`; los de backend usan `node:test` con repositorios simulados.
 
 ## Enfoque
@@ -93,6 +93,7 @@
    - `.heatmap__cell--today { box-shadow: inset 0 0 0 2px var(--heatmap-today); }`: anillo interior que convive con los `outline` exteriores de meta y selección.
    - `.heatmap__group-label { white-space: normal; overflow-wrap: anywhere; text-align: center; }`: si una etiqueta de mes no cabe en su grupo, hace wrap en lugar de desbordar.
    - En `tokens.css`, añadir `--heatmap-today: #f97316` (naranja, distinto del verde de meta y del índigo de selección). El color vive solo en tokens.
+   - La sección «Afinaciones posteriores» sustituye el reparto del mes (dos semanas por fila), el ancho de 2 semanas (78 %) y añade el eje de días y el fondo base con contraste.
 
 8. **Documentación y cierre.** Actualizar `README.md` (periodos, etiquetas, rango `2w`, calendario adaptable y resaltado de hoy). `AGENTS.md` no cambia: la estructura de `stats/` ya es genérica. Al cerrar, anotar decisiones y aprendizajes en `MEMORY.md` y revisar `DEUDA_TECNICA.md` (no se prevé deuda nueva).
 
@@ -145,7 +146,7 @@
 
 ## Afinaciones posteriores (2026-12-08/09)
 
-Tras cerrar la implementación, el usuario aprobó ajustes visuales que se incorporaron sin tests nuevos (la suite se revalida en `/validate`):
+Tras cerrar la implementación, el usuario aprobó ajustes visuales. La validación de 2026-12-09 añadió tests de regresión y comprobó la mutación por reversión: cada regla nueva hace fallar su test al revertirla.
 
 - **2 semanas**: cuerpo al 78 % y `row-gap` de 10 px para reducir altura y separar las filas.
 - **Mes en dos semanas por fila**: 14 columnas (dos segmentos lun–dom), 12 px entre segmentos y tope de 14 celdas (`--heatmap-calendar-cell: 36px`). Resultado: 15,8 px a 375, 23,3 px a 768, 32,7 px a 900 y 36 px a 1100–1400, sin desbordar.
@@ -153,6 +154,7 @@ Tras cerrar la implementación, el usuario aprobó ajustes visuales que se incor
 - **Meses sin mezclar días**: `groupColumns` deriva los meses reales de cada columna semanal. Una semana que cruza un cambio de mes se repite en ambos grupos; en cada grupo solo se pintan sus días y la columna queda incompleta con huecos vacíos.
 - **Contraste del fondo base**: nuevo token `--heatmap-base: #e2e8f0` para los recuadros sin actividad (`l0` y la leyenda); `--track` se mantiene para las barras de progreso.
 - **Efecto lateral**: las columnas parciales duplicadas reducen la celda adaptativa de 3 meses (19 px a 900, 21 px a 375). Es el coste de mantener cada día en su mes.
+- **Cobertura de regresión (2026-12-09)**: `ActivityHeatmap.test.jsx` cubre las filas 14/14/7 del mes, la cabecera lun–dom, el eje por grupo y la semana que cruza mes; `heatmapLayout.test.js` comprueba que el eje reduce la celda sin desbordar; `styles.test.js` guarda el 78 %, el `row-gap`, el tope de 36 px, `--heatmap-calendar-cell` y `--heatmap-base`. Mutaciones verificadas: quitar el reparto en dos semanas (1 test), la cabecera o el eje (7 tests), no filtrar los días por mes (1 test), volver al 100 %/30 px/fondo antiguo (2 tests) e ignorar `sideWidth` (1 test); las cinco detectadas y restauradas archivo por archivo.
 
 ## Verificación contra la constitución
 
@@ -168,11 +170,11 @@ Tras cerrar la implementación, el usuario aprobó ajustes visuales que se incor
 | RF | Caso |
 |---|---|
 | RF-1 | Semana: 7 celdas en una fila, lun–dom; CSS de 7 columnas. |
-| RF-2 | 2 semanas: 14 celdas en 2 filas, semana anterior arriba y actual abajo. |
-| RF-3 | Mes: dos semanas por fila (14 columnas), huecos al inicio y al final; estructura y sin desbordar a 375. |
+| RF-2 | 2 semanas: 14 celdas en 2 filas, semana anterior arriba y actual abajo; cuerpo al 78 % y `row-gap` de 10 px (guarda de estilos). |
+| RF-3 | Mes: dos semanas por fila (14 columnas), cabecera de 14 días, filas 14/14/7 y huecos al inicio y al final; sin desbordar a 375. |
 | RF-4 | 3 meses: se conservan los grupos por mes; la celda calculada es >14 px, no desborda y deja un hueco ≤10 px. |
-| RF-5 | 6/12/año: celda fija de 14 px, eje de días por grupo y panel centrado (guarda de estilos). |
-| RF-6 | Celdas cuadradas y del mismo tamaño: `aspect-ratio` en calendario y un único `cellSize` en 3m. |
+| RF-5 | 6/12/año: celda fija de 14 px, eje de días por grupo y panel centrado; cada grupo lleva la columna lun–dom. |
+| RF-6 | Celdas cuadradas y del mismo tamaño: `aspect-ratio` en calendario, un único `cellSize` en 3m, tope de 36 px en el mes y fondo base `--heatmap-base` en `l0`. |
 | RF-7 | `computeGroupedCellSize` con 638, 271 y 0; calendario sin desbordar a 375. |
 | RF-8 | `.heatmap-panel--grid` con `justify-content: center`; comprobación manual. |
 | RF-9 | `getRange('2w')` con miércoles, cruce de mes y cruce de año. |
@@ -181,10 +183,10 @@ Tras cerrar la implementación, el usuario aprobó ajustes visuales que se incor
 | RF-12 | Clase `heatmap__cell--today` y `aria-current="date"` en todos los modos. |
 | RF-13 | Hoy + meta + selección: las tres clases conviven; CSS con anillo interior y `outline` exterior. |
 | RF-14 | Día de hoy fuera del rango: no se pinta la clase de hoy. |
-| RF-15 | Cabecera de año; etiqueta única de 2 semanas con rango completo; etiqueta del mes con el nombre actual; ambos años al cruzar; la etiqueta hace wrap si no cabe. |
+| RF-15 | Cabecera de año; etiqueta única de 2 semanas con rango completo; etiqueta del mes con el nombre actual; ambos años al cruzar; la etiqueta hace wrap si no cabe; cabecera lun–dom en semana, 2 semanas y mes, y eje de días por grupo. |
 | RF-16 | Pulsar una celda llama a `onSelectDate`; `title`/`aria-label` conservan fecha y minutos; leyenda de 5 niveles. |
 
-La cobertura de `HeatCell`, `HeatmapCalendar` y `HeatmapGroups` se hace desde `ActivityHeatmap.test.jsx`; no se añaden tests de render duplicados por componente.
+La cobertura de `HeatCell`, `HeatmapCalendar` y `HeatmapGroups` se hace desde `ActivityHeatmap.test.jsx`; no se añaden tests de render duplicados por componente. Los casos límite de meses que no se mezclan se comprueban en `ActivityHeatmap.test.jsx` (semana que cruza septiembre y octubre) y el eje de días en `heatmapLayout.test.js` con `sideWidth`.
 
 ## Orden de implementación
 

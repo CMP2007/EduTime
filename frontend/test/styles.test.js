@@ -359,6 +359,35 @@ describe('calendario de actividad adaptable (spec 013)', () => {
     expect(ruleBody(heatmap, '.heatmap__calendar .heatmap__cell')).toContain('width: 100%');
   });
 
+  it('limita 2 semanas al 78 % y separa sus filas', () => {
+    const heatmap = cssSource('heatmap.css');
+    const body = ruleBody(heatmap, '.heatmap--calendar-2w .heatmap__body');
+    const calendar = ruleBody(heatmap, '.heatmap--calendar-2w .heatmap__calendar');
+
+    expect(body).toContain('width: 78%');
+    expect(body).toContain('margin-inline: auto');
+    expect(calendar).toContain('row-gap: 10px');
+  });
+
+  it('reparte el mes en dos semanas por fila con separación', () => {
+    const heatmap = cssSource('heatmap.css');
+
+    expect(ruleBody(heatmap, '.heatmap__calendar-row')).toContain('gap: 12px');
+    expect(ruleBody(heatmap, '.heatmap--calendar-month .heatmap__calendar')).toContain(
+      'min(100%, calc(14 * var(--heatmap-calendar-cell) + 48px))',
+    );
+  });
+
+  it('acota la celda del mes y da contraste al fondo base', () => {
+    const heatmap = cssSource('heatmap.css');
+
+    expect(rootMatch[1]).toContain('--heatmap-calendar-cell: 36px');
+    expect(rootMatch[1]).toContain('--heatmap-base: #e2e8f0');
+    expect(ruleBody(heatmap, '.heatmap__cell')).toContain('background: var(--heatmap-base)');
+    expect(ruleBody(heatmap, '.heatmap__cell--l0')).toContain('background: var(--heatmap-base)');
+    expect(heatmap).not.toContain('var(--track)');
+  });
+
   it('permite que las etiquetas de mes hagan wrap', () => {
     const heatmap = cssSource('heatmap.css');
     const label = ruleBody(heatmap, '.heatmap__group-label');

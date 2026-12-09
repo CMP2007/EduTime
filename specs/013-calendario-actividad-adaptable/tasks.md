@@ -1,7 +1,7 @@
 # Tasks 013 — Calendario de actividad adaptable al periodo
 
 > Spec: specs/013-calendario-actividad-adaptable/spec.md · Plan: specs/013-calendario-actividad-adaptable/plan.md
-> Estado: implementada (2026-12-08), pendiente de `/validate`
+> Estado: completada (2026-12-09) · T1–T11 en verde y mutación verificada
 
 Cada tarea es un cambio pequeño y verificable. El campo «Test» indica qué prueba debe existir
 antes de dar la tarea por hecha; si el test no falla sin el cambio (rojo), la tarea no está
@@ -33,8 +33,8 @@ terminada. La mutación por reversión se comprueba en la verificación detallad
 
 ## T4 — Hook de ancho del panel
 
-- [ ] Crear `frontend/src/stats/useHeatmapWidth.js` con `ResizeObserver` y fallback a `window.resize`.
-- [ ] Medir el content box (`clientWidth` menos padding) y devolver `{ ref, width }`.
+- [x] Crear `frontend/src/stats/useHeatmapWidth.js` con `ResizeObserver` y fallback a `window.resize`.
+- [x] Medir el content box (`clientWidth` menos padding) y devolver `{ ref, width }`.
 - Test: RF-7 y RF-8 en `frontend/test/stats/useHeatmapWidth.test.jsx` (observador simulado, actualización y fallback).
 - Hecho cuando: el test del hook falla sin el hook y `npm test` de `useHeatmapWidth` queda en verde.
 
@@ -109,11 +109,11 @@ T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10.
 - T5 cubre RF-14 con dos casos: hoy dentro del rango (borde y `aria-current`) y hoy fuera (ningún recuadro marcado).
 - T5 y T6 se pueden dividir en subtareas si superan una sesión corta; el alcance no cambia.
 - T8 es una tarea de verificación: no añade producción, valida el efecto de T1 en Estadísticas.
-- En T10 la reversión puede quedar anotada para `/validate` si el cierre se alarga.
+- La reversión de T10 quedó anotada para `/validate` y se completó en T11 (2026-12-09).
 
 ## Afinaciones visuales posteriores (2026-12-08)
 
-Peticiones del usuario sobre la implementación ya cerrada, sin tests nuevos y sin ejecutar la suite (quedan para `/validate`):
+Peticiones del usuario sobre la implementación ya cerrada. La validación de 2026-12-09 añadió tests de regresión (T11), ejecutó la suite y comprobó la mutación por reversión:
 
 - 2 semanas: cuerpo al 78 % y `row-gap` de 10 px para reducir altura y separar las filas.
 - Mes: dos semanas por fila (14 columnas, 12 px entre segmentos, ancho máximo de 14 celdas) para aprovechar el espacio lateral; celda resultante 30 px a 900 y 15,8 px a 375.
@@ -121,3 +121,14 @@ Peticiones del usuario sobre la implementación ya cerrada, sin tests nuevos y s
 - Varios meses: el agrupado usa los meses reales de cada columna semanal; una semana que cruza de mes se repite como columna incompleta en cada grupo y solo pinta los días de su mes. Verificado por DOM: 0 días fuera de su mes en 3/6/12 meses y año, 0 desbordamientos a 900 y 375 px.
 - Efecto lateral: las columnas parciales duplicadas reducen la celda de 3 meses (19 px a 900, 21 px a 375); el mes es fijo y no la acompaña.
 - Cierre de medidas (2026-12-09): el tope de celda del mes sube a 36 px y el fondo base usa `--heatmap-base: #e2e8f0` (más contraste con el panel, sin afectar `--track` de las barras). Medido: 15,8 px (375), 23,3 px (768), 32,7 px (900) y 36 px (1100/1400), sin desbordamiento.
+
+## T11 — Tests de regresión de las afinaciones visuales
+
+- [x] Mes: comprobar dos semanas por fila, cabecera de 14 días y filas 14/14/7.
+- [x] Rótulos lun–dom en semana, 2 semanas y mes, y eje de días por grupo en 3/6/12 meses y año.
+- [x] Separación de meses: una semana que cruza septiembre/octubre solo pinta cada día en su grupo.
+- [x] Estilos: 2 semanas al 78 %, `row-gap` de 10 px, tope de 36 px, `--heatmap-base` y ausencia de `--track` en `heatmap.css`.
+- [x] Reparto adaptativo: `sideWidth` reduce la celda para no desbordar.
+- Test: `frontend/test/stats/ActivityHeatmap.test.jsx`, `frontend/test/stats/heatmapLayout.test.js` y `frontend/test/styles.test.js`.
+- Hecho cuando: cada test falla al revertir su regla y `npm test` queda en verde.
+- Mutación (2026-12-09): M1 reparto del mes → 1 test; M2 cabecera/eje → 7 tests; M3 filtrado por mes → 1 test; M4 78 %/36 px/fondo → 2 tests; M5 `sideWidth` → 1 test. Restaurado archivo por archivo desde `/tmp/opencode/mut-013`.

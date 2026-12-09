@@ -30,6 +30,14 @@ function calendarCells(container) {
   return [...container.querySelectorAll('.heatmap__calendar .heatmap__cell')];
 }
 
+const WEEKDAY_LABELS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+
+function weekdayLabels(container) {
+  return [...container.querySelectorAll('.heatmap__weekday')].map(
+    (element) => element.textContent,
+  );
+}
+
 describe('ActivityHeatmap · calendario', () => {
   it('semana: 7 celdas en una fila de lunes a domingo', () => {
     const { container } = render(
@@ -69,7 +77,7 @@ describe('ActivityHeatmap · calendario', () => {
     expect(labels[0].textContent).toBe('5–18 oct');
   });
 
-  it('mes: una fila por semana, con huecos al inicio y al final', () => {
+  it('mes: reparte dos semanas por fila, con huecos al inicio y al final', () => {
     const { container } = render(
       <ActivityHeatmap
         days={rangeDays('2026-10-01', '2026-10-31')}
@@ -80,14 +88,37 @@ describe('ActivityHeatmap · calendario', () => {
     );
 
     const cells = calendarCells(container);
+    const rows = [...container.querySelectorAll('.heatmap__calendar-row')];
 
     expect(cells).toHaveLength(35);
+    // Cabecera + 3 filas de parejas de semanas (5 semanas en octubre de 2026).
+    expect(rows).toHaveLength(4);
+    expect(weekdayLabels(container)).toEqual([...WEEKDAY_LABELS, ...WEEKDAY_LABELS]);
+    expect(rows[1].querySelectorAll('.heatmap__cell')).toHaveLength(14);
+    expect(rows[2].querySelectorAll('.heatmap__cell')).toHaveLength(14);
+    expect(rows[3].querySelectorAll('.heatmap__cell')).toHaveLength(7);
     for (let index = 0; index < 3; index += 1) {
       expect(cells[index].className).toContain('heatmap__cell--empty');
     }
     expect(cells[3].getAttribute('title')).toContain('1 oct 2026');
     expect(cells[34].className).toContain('heatmap__cell--empty');
     expect(container.querySelector('.heatmap__calendar-label').textContent).toBe('octubre');
+  });
+
+  it.each([
+    ['semana', 'week', '2026-10-12', '2026-10-18'],
+    ['2 semanas', '2w', '2026-10-05', '2026-10-18'],
+  ])('%s: rotula la cabecera de lunes a domingo', (_name, rangeKey, from, to) => {
+    const { container } = render(
+      <ActivityHeatmap
+        days={rangeDays(from, to)}
+        rangeKey={rangeKey}
+        from={from}
+        to={to}
+      />,
+    );
+
+    expect(weekdayLabels(container)).toEqual(WEEKDAY_LABELS);
   });
 
   it('omite un día con fecha inválida y no lo coloca en la columna del lunes', () => {
@@ -328,6 +359,72 @@ describe('ActivityHeatmap · grupos', () => {
     expect(container.querySelectorAll('.heatmap__legend .heatmap__cell')).toHaveLength(
       HEATMAP_LEVEL_COUNT,
     );
+  });
+
+  it.each([
+    ['3m', '2026-09-09', '2026-12-09'],
+    ['6m', '2026-06-09', '2026-12-09'],
+    ['12m', '2025-12-09', '2026-12-09'],
+    ['year', '2026-01-01', '2026-12-31'],
+  ])('%s: cada grupo muestra la columna de días lun–dom', (rangeKey, from, to) => {
+    const { container } = render(
+      <ActivityHeatmap
+        days={rangeDays(from, to)}
+        rangeKey={rangeKey}
+        from={from}
+        to={to}
+        availableWidth={638}
+      />,
+    );
+
+    const groups = [...container.querySelectorAll('.heatmap__group')];
+
+    expect(groups.length).toBeGreaterThan(0);
+    for (const group of groups) {
+      const axis = group.querySelector('.heatmap__days');
+      expect(axis).toBeTruthy();
+      expect([...axis.querySelectorAll('span')].map((span) => span.textContent)).toEqual(
+        WEEKDAY_LABELS,
+      );
+    }
+  });
+
+  it('3 meses: cada día se queda en el grupo de su mes', () => {
+    const { container } = render(
+      <ActivityHeatmap
+        days={rangeDays('2026-09-28', '2026-10-04')}
+        rangeKey="3m"
+        from="2026-09-28"
+        to="2026-10-04"
+      />,
+    );
+
+    const groups = [...container.querySelectorAll('.heatmap__group')];
+    const byLabel = new Map(
+      groups.map((group) => [group.querySelector('.heatmap__group-label').textContent, group]),
+    );
+
+    expect([...byLabel.keys()]).toEqual(['septiembre', 'octubre']);
+
+    const september = byLabel.get('septiembre');
+    const october = byLabel.get('octubre');
+    const septemberCells = [
+      ...september.querySelectorAll('.heatmap__cell:not(.heatmap__cell--empty)'),
+    ];
+    const octoberCells = [
+      ...october.querySelectorAll('.heatmap__cell:not(.heatmap__cell--empty)'),
+    ];
+
+    // La semana que cruza el mes se repite en ambos grupos, pero cada uno solo
+    // pinta sus días y deja huecos en los del mes vecino.
+    expect(september.querySelectorAll('.heatmap__week')).toHaveLength(1);
+    expect(october.querySelectorAll('.heatmap__week')).toHaveLength(1);
+    expect(septemberCells).toHaveLength(3);
+    expect(octoberCells).toHaveLength(4);
+    expect(septemberCells.every((cell) => cell.getAttribute('title').includes(' sep '))).toBe(true);
+    expect(octoberCells.every((cell) => cell.getAttribute('title').includes(' oct '))).toBe(true);
+    expect(september.querySelectorAll('.heatmap__cell--empty').length).toBeGreaterThan(0);
+    expect(october.querySelectorAll('.heatmap__cell--empty').length).toBeGreaterThan(0);
   });
 
   it('mantiene hoy, meta y selección a la vez dentro de los grupos', () => {

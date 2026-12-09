@@ -1,8 +1,8 @@
 # Spec 013 — Calendario de actividad adaptable al periodo
 
 > Origen: petición
-> Estado: aprobada (2026-12-07)
-> Afinaciones visuales aprobadas (2026-12-08/09): mes en dos semanas por fila, días de la semana rotulados, días de varios meses sin mezclarse y fondo base de los recuadros con más contraste. Se reflejan en los RF y en `tasks.md`.
+> Estado: implementada (2026-12-09)
+> Afinaciones visuales aprobadas (2026-12-08/09): 2 semanas al 78 %, mes en dos semanas por fila, días de la semana rotulados, días de varios meses sin mezclarse y fondo base de los recuadros con más contraste. Se reflejan en los RF, el plan y `tasks.md`.
 
 ## Contexto y objetivo
 
@@ -33,11 +33,11 @@ Hoy el calendario de actividad de Inicio usa recuadros de tamaño fijo y alineac
 ## Requisitos funcionales (EARS)
 
 - RF-1: CUANDO el usuario elige el periodo «Semana», EL SISTEMA muestra los 7 días de la semana natural en una fila de 7 recuadros, de lunes a domingo, y ajusta su tamaño para ocupar el ancho disponible del panel sin desbordarlo.
-- RF-2: CUANDO el usuario elige el periodo «2 semanas», EL SISTEMA muestra dos filas de 7 recuadros, una por semana natural (la anterior arriba y la actual abajo), y ajusta su tamaño con el mismo criterio que la semana.
+- RF-2: CUANDO el usuario elige el periodo «2 semanas», EL SISTEMA muestra dos filas de 7 recuadros, una por semana natural (la anterior arriba y la actual abajo). La cuadrícula ocupa el 78 % del ancho del panel, se centra y ajusta su tamaño para no desbordar.
 - RF-3: CUANDO el usuario elige el periodo «Mes», EL SISTEMA muestra los días del mes en filas de dos semanas (dos segmentos de lunes a domingo, 14 recuadros por fila) y tantas filas como parejas de semanas abarque el mes, ajustando el tamaño para ocupar el ancho disponible sin desbordar.
 - RF-4: CUANDO el usuario elige el periodo «3 meses», EL SISTEMA conserva la agrupación por meses y las columnas semanales, y agranda los recuadros hasta ocupar el ancho disponible sin desbordar.
 - RF-5: CUANDO el usuario elige «6 meses», «12 meses» o «Año», EL SISTEMA conserva el tamaño de recuadro y la agrupación por meses, añade una columna de días a la izquierda de cada grupo y centra la cuadrícula horizontalmente.
-- RF-6: EL SISTEMA mantiene los recuadros cuadrados y del mismo tamaño dentro de un periodo. Semana y 2 semanas comparten el criterio de tamaño; el mes usa un tamaño propio acotado para no crecer sin límite.
+- RF-6: EL SISTEMA mantiene los recuadros cuadrados y del mismo tamaño dentro de un periodo. La semana llena el ancho del panel; 2 semanas usa el 78 % y se centra; el mes reparte dos semanas por fila con un tamaño propio acotado a 36 px como máximo. El fondo base de los recuadros sin actividad se distingue del panel.
 - RF-7: EL SISTEMA calcula el tamaño de los recuadros a partir del ancho disponible y del número de columnas, de modo que la cuadrícula ocupe ese ancho sin desbordar el panel en ningún periodo, incluido un ancho de ventana de 375 px.
 - RF-8: EL SISTEMA centra horizontalmente la cuadrícula en su panel en todos los periodos.
 - RF-9: CUANDO el usuario elige «2 semanas», EL SISTEMA calcula el rango como las dos semanas naturales consecutivas que terminan en la semana de la fecha de referencia del periodo (hoy en el calendario de Inicio; la fecha elegida en Estadísticas).
@@ -67,7 +67,7 @@ Hoy el calendario de actividad de Inicio usa recuadros de tamaño fijo y alineac
 - Sin datos o fechas inválidas: se mantiene el mensaje «Sin datos para este rango.» y se omiten los días inválidos.
 - Día actual fuera del rango: no se pinta su borde (por ejemplo, si en el futuro se permite consultar otro rango).
 - Cambio de periodo con el día actual seleccionado: el resaltado de hoy y el de selección se conservan si el día sigue en el rango.
-- Panel muy ancho: en los periodos adaptativos (semana, 2 semanas y 3 meses), los recuadros crecen para llenar el ancho disponible; el mes usa un tamaño propio acotado y dos semanas por fila. En 6/12 meses y año se conserva el diseño actual con salto de línea y solo se centra.
+- Panel muy ancho: en semana y 3 meses los recuadros crecen para llenar el ancho disponible; 2 semanas usa el 78 % del ancho y se centra; el mes usa un tamaño propio acotado a 36 px y dos semanas por fila. En 6/12 meses y año se conserva el diseño actual con salto de línea y solo se centra.
 
 ## Fuera de alcance
 
@@ -88,4 +88,4 @@ Hoy el calendario de actividad de Inicio usa recuadros de tamaño fijo y alineac
 
 ## Dudas abiertas
 
-- [NO BLOQUEANTE] Color exacto del borde de día actual: se propone un tono de acento distinto del verde de meta y del color de selección; se concreta en el plan.
+- [Resuelta] Color del borde de día actual: naranja `#f97316`, distinto del verde de meta y del índigo de selección; se concretó en el plan.
