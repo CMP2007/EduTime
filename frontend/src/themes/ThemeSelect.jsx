@@ -90,7 +90,7 @@ function ThemeSelect({
     <div className="theme-select">
       <div className="theme-select__row">
         <select
-          className="control"
+          className="control control--select"
           ref={selectRef}
           id={id}
           value={value}

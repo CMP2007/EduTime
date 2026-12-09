@@ -26,13 +26,26 @@
   width: 100%;
 }
 
+/* Se desactiva la apariencia nativa del selector para que la flecha y el foco
+   respeten su radio en todos los navegadores. La flecha se dibuja con un SVG
+   que imita la nativa. */
+.control--select {
+  appearance: none;
+  padding-right: 36px;
+  background-image: var(--select-arrow);
+  background-position: right 13px center;
+  background-size: 12px 12px;
+  background-repeat: no-repeat;
+}
+
 /* `:focus-within` cubre el botón interno del selector de fecha: el foco está
-   dentro del control, pero el input no coincide con `:focus-visible`. */
+   dentro del control, pero el input no coincide con `:focus-visible`. El borde
+   se vuelve transparente para que solo quede el anillo exterior de 2 px. */
 .control:focus-visible,
 .control:focus-within {
   outline: 2px solid var(--primary);
   outline-offset: 1px;
-  border-color: var(--primary);
+  border-color: transparent;
 }
 
 .control--textarea {

@@ -16,7 +16,7 @@ function SessionFilters({ value, onChange, themes = [] }) {
       </label>
       <label className="field">
         <span className="field__label">Temática</span>
-        <select className="control" value={value.themeId} onChange={(event) => update('themeId', event.target.value)}>
+        <select className="control control--select" value={value.themeId} onChange={(event) => update('themeId', event.target.value)}>
           <option value="">Todas</option>
           {themes.map((theme) => (
             <option key={theme.id} value={theme.id}>{theme.name}</option>

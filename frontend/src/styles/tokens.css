@@ -38,6 +38,9 @@
   --live-timer-shadow: 0 6px 18px rgb(15 23 42 / 10%);
   --radius: 14px;
 
+  /* Flecha del selector: SVG en línea para no depender de la apariencia nativa. */
+  --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%230f172a' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+
   /* Layout compartido (RF-5). Los puntos de ruptura de las media queries no
      se convierten en tokens porque no admiten var() en la preludio. */
   --z-modal: 50;

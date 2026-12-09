@@ -80,7 +80,7 @@ function DeleteThemeDialog({ theme, themes = [], onClose, onDeleted }) {
 
               {strategy === 'reassign' && targets.length > 0 && (
                 <select
-                  className="control"
+                  className="control control--select"
                   aria-label="Temática de destino"
                   value={targetThemeId}
                   onChange={(event) => setTargetThemeId(event.target.value)}
