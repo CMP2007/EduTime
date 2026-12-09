@@ -41,6 +41,37 @@ beforeEach(() => {
   statsApiMock.get.mockReset();
 });
 
+describe('StatsPanel · periodos y etiquetas', () => {
+  it('ofrece 2 semanas entre Semana y Mes, y pide el periodo 2w', async () => {
+    statsApiMock.get.mockResolvedValue(buildStats());
+    sessionsApiMock.list.mockResolvedValue([]);
+
+    renderPanel();
+
+    const group = await screen.findByRole('group', { name: 'Periodo' });
+    const labels = [...group.querySelectorAll('button')].map((button) => button.textContent);
+
+    expect(labels).toEqual([
+      'Día',
+      'Semana',
+      '2 semanas',
+      'Mes',
+      '3 meses',
+      '6 meses',
+      'Últimos 12 meses',
+      'Año natural (ene–dic)',
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: '2 semanas' }));
+
+    await waitFor(() =>
+      expect(statsApiMock.get).toHaveBeenLastCalledWith(
+        expect.objectContaining({ period: '2w' }),
+      ),
+    );
+  });
+});
+
 describe('StatsPanel', () => {
   it('muestra el error de la carga de sesiones en la lista, no "No hay clases"', async () => {
     statsApiMock.get.mockResolvedValue(buildStats());

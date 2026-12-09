@@ -24,12 +24,14 @@
   --warning-soft: #fffbeb;
   --warning-text: #7c2d12;
   --track: #eef2f7;
+  --heatmap-base: #e2e8f0;
   --heatmap-1: #c7d2fe;
   --heatmap-2: #a5b4fc;
   --heatmap-3: var(--primary-light);
   --heatmap-4: var(--primary);
   --heatmap-hover: #94a3b8;
   --heatmap-goal: #22c55e;
+  --heatmap-today: #f97316;
   --overlay: rgb(15 23 42 / 45%);
   --shadow: 0 10px 30px rgb(15 23 42 / 8%);
   --modal-shadow: 0 20px 50px rgb(15 23 42 / 25%);
@@ -56,6 +58,7 @@
   --progress-height: 10px;
   --subject-track-height: 8px;
   --heatmap-cell-size: 14px;
+  --heatmap-calendar-cell: 36px;
 
   /* Reserva del desvanecido de la nota reducida. */
   --note-fade-width: 32px;

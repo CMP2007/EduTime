@@ -8,6 +8,7 @@ import ActivityHeatmap from './ActivityHeatmap.jsx';
 import GoalTodayCard from './GoalTodayCard.jsx';
 import PeriodFilter, { PERIOD_OPTIONS } from './PeriodFilter.jsx';
 import StreakCard from './StreakCard.jsx';
+import { useHeatmapWidth } from './useHeatmapWidth.js';
 import WeeklyHoursCard from './WeeklyHoursCard.jsx';
 
 const HEATMAP_OPTIONS = PERIOD_OPTIONS.filter((option) => option.key !== 'day');
@@ -16,6 +17,7 @@ const HEATMAP_OPTIONS = PERIOD_OPTIONS.filter((option) => option.key !== 'day');
 function StatsDashboard() {
   const [heatmapRange, setHeatmapRange] = useState('week');
   const [selectedDate, setSelectedDate] = useState(null);
+  const { ref: gridRef, width: availableWidth } = useHeatmapWidth();
 
   const referenceDate = selectedDate || todayString();
   const { stats, loading, error } = useStats({
@@ -80,13 +82,15 @@ function StatsDashboard() {
               </select>
             </label>
           </div>
-          <div className="heatmap-panel heatmap-panel--grid">
+          <div className="heatmap-panel heatmap-panel--grid" ref={gridRef}>
             <ActivityHeatmap
               days={stats.heatmap.days}
               rangeKey={stats.heatmap.range}
               from={stats.heatmap.from}
               to={stats.heatmap.to}
               selectedDate={selectedDate}
+              today={todayString()}
+              availableWidth={availableWidth}
               onSelectDate={(date) => setSelectedDate((current) => (current === date ? null : date))}
             />
           </div>

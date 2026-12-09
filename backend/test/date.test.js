@@ -162,7 +162,7 @@ describe('enumerateDays · rangos que cruzan el cambio de hora', () => {
 
 describe('isValidPeriod', () => {
   it('acepta los periodos soportados y rechaza el resto', () => {
-    for (const periodo of ['day', 'week', 'month', '3m', '6m', '12m', 'year']) {
+    for (const periodo of ['day', 'week', '2w', 'month', '3m', '6m', '12m', 'year']) {
       assert.equal(isValidPeriod(periodo), true, `${periodo} debería ser válido`);
     }
     assert.equal(isValidPeriod('foo'), false);
@@ -186,6 +186,26 @@ describe('getRange', () => {
     const rango = getRange('week', referencia);
     assert.equal(rango.from, '2026-10-12');
     assert.equal(rango.to, '2026-10-18');
+  });
+
+  it('2w: la semana anterior y la actual, de lunes a domingo', () => {
+    const rango = getRange('2w', referencia);
+    assert.equal(rango.key, '2w');
+    assert.equal(rango.label, '2 semanas');
+    assert.equal(rango.from, '2026-10-05');
+    assert.equal(rango.to, '2026-10-18');
+  });
+
+  it('2w: desde una fecha entre semana y cruzando un cambio de mes', () => {
+    const rango = getRange('2w', '2026-11-04');
+    assert.equal(rango.from, '2026-10-26');
+    assert.equal(rango.to, '2026-11-08');
+  });
+
+  it('2w: cruzando un cambio de año', () => {
+    const rango = getRange('2w', '2027-01-06');
+    assert.equal(rango.from, '2026-12-28');
+    assert.equal(rango.to, '2027-01-10');
   });
 
   it('month: el mes natural completo', () => {

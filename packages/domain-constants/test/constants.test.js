@@ -20,4 +20,18 @@ describe('domain-constants · periodos', () => {
       assert.ok(option.label.length > 0);
     });
   });
+
+  it('ofrece 2 semanas entre semana y mes', () => {
+    assert.deepEqual(PERIODS.slice(0, 4), ['day', 'week', '2w', 'month']);
+
+    const twoWeeks = PERIOD_OPTIONS.find((option) => option.key === '2w');
+    assert.equal(twoWeeks?.label, '2 semanas');
+  });
+
+  it('aclara las etiquetas de 12 meses y año natural', () => {
+    const labels = Object.fromEntries(PERIOD_OPTIONS.map((option) => [option.key, option.label]));
+
+    assert.equal(labels['12m'], 'Últimos 12 meses');
+    assert.equal(labels.year, 'Año natural (ene–dic)');
+  });
 });

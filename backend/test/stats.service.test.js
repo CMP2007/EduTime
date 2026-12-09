@@ -220,6 +220,26 @@ describe('statsService.getStats · heatmap', () => {
     assert.equal(sinMeta.minutes, 30);
     assert.equal(sinMeta.goalMet, false);
   });
+
+  it('2w: dos semanas naturales y catorce días en el periodo y el heatmap', async () => {
+    seed([buildSession('2026-10-13', 200)]);
+
+    const stats = await statsService.getStats({
+      period: '2w',
+      date: '2026-10-17',
+      heatmap: '2w',
+      heatmapDate: '2026-10-17',
+    });
+
+    assert.equal(stats.period.key, '2w');
+    assert.equal(stats.period.from, '2026-10-05');
+    assert.equal(stats.period.to, '2026-10-18');
+    assert.equal(stats.heatmap.range, '2w');
+    assert.equal(stats.heatmap.from, '2026-10-05');
+    assert.equal(stats.heatmap.to, '2026-10-18');
+    assert.equal(stats.heatmap.days.length, 14);
+    assertStats(stats);
+  });
 });
 
 describe('statsService.getStats · contrato de la respuesta (B0-6)', () => {

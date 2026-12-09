@@ -16,7 +16,7 @@ const MONTHS_LONG = [
   'noviembre',
   'diciembre',
 ];
-const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+export const WEEKDAYS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
 
 export function fromDateString(value) {
   if (!isValidDateString(value)) return null;

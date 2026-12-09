@@ -23,9 +23,9 @@ Aplicación para el **control de tus horas de estudio**.
   final y no envía el cronómetro al servidor.
 - Al eliminar una temática con clases se pregunta si reasignarlas a otra temática o eliminarlas junto
   con ella.
-- **Inicio**: selector de fecha de referencia alineado a la derecha, que enfoca las tarjetas y el calendario; meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap).
+- **Inicio**: selector de fecha de referencia alineado a la derecha, que enfoca las tarjetas y el calendario; meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap). El calendario adapta el tamaño de sus recuadros al periodo elegido (semana, 2 semanas, mes, 3/6/12 meses y año), aprovecha el ancho del panel sin desbordar y resalta el día de hoy con un borde propio. Rotula los días de la semana (cabecera de columnas en semana, 2 semanas y mes; columna a la izquierda en los periodos agrupados por mes) y, en el mes, reparte las semanas en dos por fila; en los periodos de varios meses cada día se queda en su mes aunque la columna semanal quede incompleta.
 - **Historial**: listado completo con filtros por fecha, por temática y búsqueda en las observaciones; editar y eliminar (con confirmación). Las observaciones se muestran en una línea con desvanecido y un control «Mostrar más»/«Mostrar menos» cuando no caben; la vista expandida conserva los saltos de línea y el control solo aparece si el texto no cabe.
-- **Estadísticas**: horas por periodo (día, semana, mes, 3/6/12 meses y año), horas por temática, clase más larga y totales históricos.
+- **Estadísticas**: horas por periodo (día, semana, 2 semanas, mes, 3/6/12 meses y año), horas por temática, clase más larga y totales históricos. El selector distingue «Últimos 12 meses» de «Año natural (ene–dic)».
 - **Direcciones de pestaña**: cada pestaña tiene una URL propia (`#/inicio`, `#/historial` y `#/estadisticas`).
   Se puede recargar o compartir el enlace de una pestaña y Atrás/Adelante recorren las pestañas
   visitadas; una dirección vacía o desconocida abre Inicio sin dejar una entrada inútil. Los filtros y
@@ -143,9 +143,11 @@ invertidos); los recursos inexistentes, `404`; los datos de ejemplo con clases e
   `9999-12-31`; si no, la respuesta es `400`.
 - En `GET /api/sessions`, un `from` posterior a `to` responde `400`; el historial muestra un aviso
   visible y no llega a consultar.
-- Los rangos **derivados** de un periodo (`week`, `month`, `3m`, `6m`, `12m`, `year`) y del
+- Los rangos **derivados** de un periodo (`week`, `2w`, `month`, `3m`, `6m`, `12m`, `year`) y del
   calendario se recortan a `1990-01-01`–`9999-12-31`. Cuando hay recorte, `/api/stats` incluye
   `notice` con el aviso; un rango interior devuelve `notice: null`.
+- `2w` abarca dos semanas naturales consecutivas de lunes a domingo: la anterior y la que contiene
+  la fecha de referencia.
 - La enumeración de días (`enumerateDays`) rechaza con error los rangos de **más de 4000 días**
   en lugar de truncarlos en silencio.
 

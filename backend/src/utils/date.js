@@ -129,6 +129,13 @@ export function getRange(period = 'week', reference) {
     }
     case 'week':
       return { key: 'week', label: 'Semana', from: startOfWeek(date), to: endOfWeek(date) };
+    case '2w':
+      return {
+        key: '2w',
+        label: '2 semanas',
+        from: addDays(startOfWeek(date), -7),
+        to: endOfWeek(date),
+      };
     default:
       throw new RangeError(`Periodo no válido: ${period}`);
   }

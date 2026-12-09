@@ -335,6 +335,49 @@ describe('fecha de referencia de Inicio', () => {
   });
 });
 
+describe('calendario de actividad adaptable (spec 013)', () => {
+  it('centra la cuadrícula en su panel', () => {
+    const heatmap = cssSource('heatmap.css');
+
+    expect(ruleBody(heatmap, '.heatmap-panel--grid')).toContain('justify-content: center');
+  });
+
+  it('usa 7 columnas y celdas cuadradas en el calendario', () => {
+    const heatmap = cssSource('heatmap.css');
+
+    expect(ruleBody(heatmap, '.heatmap__calendar')).toContain(
+      'grid-template-columns: repeat(7, minmax(0, 1fr))',
+    );
+    expect(ruleBody(heatmap, '.heatmap__calendar .heatmap__cell')).toContain('aspect-ratio: 1');
+  });
+
+  it('ocupa el ancho disponible sin desbordar', () => {
+    const heatmap = cssSource('heatmap.css');
+
+    expect(ruleBody(heatmap, '.heatmap--calendar')).toContain('width: 100%');
+    expect(ruleBody(heatmap, '.heatmap--calendar .heatmap__body')).toContain('width: 100%');
+    expect(ruleBody(heatmap, '.heatmap__calendar .heatmap__cell')).toContain('width: 100%');
+  });
+
+  it('permite que las etiquetas de mes hagan wrap', () => {
+    const heatmap = cssSource('heatmap.css');
+    const label = ruleBody(heatmap, '.heatmap__group-label');
+
+    expect(label).toContain('white-space: normal');
+    expect(label).toContain('overflow-wrap: anywhere');
+    expect(label).toContain('text-align: center');
+  });
+
+  it('define el token de hoy y lo pinta con un anillo interior', () => {
+    const heatmap = cssSource('heatmap.css');
+    const today = ruleBody(heatmap, '.heatmap__cell--today');
+
+    expect(rootMatch[1]).toContain('--heatmap-today:');
+    expect(today).toContain('box-shadow: inset');
+    expect(today).toContain('var(--heatmap-today)');
+  });
+});
+
 describe('cronómetro en vivo (spec 011)', () => {
   it('usa dígitos monoespaciados y tabulares sin fuentes externas', () => {
     const live = cssSource('live.css');
