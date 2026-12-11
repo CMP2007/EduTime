@@ -1,5 +1,6 @@
-import { createFileStore, sessionsFile, themesFile } from '../storage/fileStore.js';
+import { createFileStore, sessionsFile, settingsFile, themesFile } from '../storage/fileStore.js';
 import { validateThemeName } from '../themes/themes.validation.js';
+import { validateVersionShape } from 'domain-settings';
 
 const OLD_FORMAT_HINT =
   'Los datos actuales son de muestra: borra backend/data/ y vuelve a arrancar.';
@@ -15,16 +16,19 @@ const OLD_FORMAT_HINT =
  * @param {{
  *   sessionsStore?: { readData: () => Promise<unknown> },
  *   themesStore?: { readData: () => Promise<unknown> },
+ *   settingsStore?: { readData: () => Promise<unknown> },
  * }} [stores]
  * @returns {Promise<void>}
  */
 export async function validateStoredData({
   sessionsStore = createFileStore(sessionsFile),
   themesStore = createFileStore(themesFile),
+  settingsStore = createFileStore(settingsFile),
 } = {}) {
-  const [storedSessions, storedThemes] = await Promise.all([
+  const [storedSessions, storedThemes, storedSettings] = await Promise.all([
     sessionsStore.readData(),
     themesStore.readData(),
+    settingsStore.readData(),
   ]);
 
   const sessions = storedSessions ?? [];
@@ -62,4 +66,21 @@ export async function validateStoredData({
       );
     }
   }
+
+  // La configuración se valida estructuralmente al arrancar para no servir un
+  // archivo incoherente. Los rangos de negocio se validan al leer, de modo que
+  // una meta o un cupo fuera de rango se pueda corregir desde Inicio.
+  const settings = storedSettings ?? [];
+  if (!Array.isArray(settings)) {
+    throw new Error('El archivo de configuración debe contener una lista de versiones.');
+  }
+
+  settings.forEach((version, index) => {
+    const errors = validateVersionShape(version);
+    if (errors.length > 0) {
+      throw new Error(
+        `La configuración guardada tiene una versión inválida en la posición ${index}: ${errors[0].message}`,
+      );
+    }
+  });
 }

@@ -19,6 +19,11 @@
  * @property {string} createdAt
  * @property {string} updatedAt
  *
+ * @typedef {Object} Settings
+ * @property {number} goalMinutes
+ * @property {number} quota
+ * @property {number[]} fixedDays
+ *
  * @typedef {Object} PeriodRange
  * @property {string} key
  * @property {string} label
@@ -55,6 +60,7 @@
  * @property {number} totalSessions
  * @property {number} activeDays
  * @property {number} goalDays
+ * @property {number} restDays
  * @property {Streak} streak
  *
  * @typedef {Object} Today
@@ -62,19 +68,27 @@
  * @property {number} minutes
  * @property {number} goalMinutes
  * @property {boolean} goalMet
+ * @property {boolean} restDay
  *
  * @typedef {Object} HeatmapDay
  * @property {string} date
  * @property {number} minutes
+ * @property {number} goalMinutes
  * @property {boolean} goalMet
+ * @property {boolean} restDay
  *
  * @typedef {Object} Heatmap
  * @property {string} range
  * @property {string} label
  * @property {string} from
  * @property {string} to
- * @property {number} goalMinutes
  * @property {HeatmapDay[]} days
+ *
+ * @typedef {Object} RestSummary
+ * @property {number} quota
+ * @property {number[]} fixedDays
+ * @property {number} looseTotal
+ * @property {number} looseAvailable
  *
  * @typedef {Object} Stats
  * @property {PeriodRange} period
@@ -82,6 +96,7 @@
  * @property {Global} global
  * @property {Today} today
  * @property {Heatmap} heatmap
+ * @property {RestSummary} rest
  * @property {string|null} notice
  */
 
@@ -229,6 +244,12 @@ const SESSION = object({
   updatedAt: STRING,
 });
 
+const SETTINGS = object({
+  goalMinutes: NUMBER,
+  quota: NUMBER,
+  fixedDays: arrayOf(NUMBER),
+});
+
 const STATS = object({
   period: object({
     key: STRING,
@@ -264,6 +285,7 @@ const STATS = object({
     totalSessions: NUMBER,
     activeDays: NUMBER,
     goalDays: NUMBER,
+    restDays: NUMBER,
     streak: object({
       current: NUMBER,
       best: NUMBER,
@@ -274,20 +296,28 @@ const STATS = object({
     minutes: NUMBER,
     goalMinutes: NUMBER,
     goalMet: BOOLEAN,
+    restDay: BOOLEAN,
   }),
   heatmap: object({
     range: STRING,
     label: STRING,
     from: STRING,
     to: STRING,
-    goalMinutes: NUMBER,
     days: arrayOf(
       object({
         date: STRING,
         minutes: NUMBER,
+        goalMinutes: NUMBER,
         goalMet: BOOLEAN,
+        restDay: BOOLEAN,
       }),
     ),
+  }),
+  rest: object({
+    quota: NUMBER,
+    fixedDays: arrayOf(NUMBER),
+    looseTotal: NUMBER,
+    looseAvailable: NUMBER,
   }),
   notice: nullable(STRING),
 });
@@ -357,6 +387,16 @@ export function validateSessionList(value) {
 }
 
 /**
+ * Devuelve los fallos del contrato de una configuración; vacío si es válida.
+ *
+ * @param {unknown} value
+ * @returns {string[]}
+ */
+export function validateSettings(value) {
+  return collectIssues(SETTINGS, value);
+}
+
+/**
  * @param {string} resource
  * @param {string[]} issues
  */
@@ -376,6 +416,19 @@ function assertContract(resource, issues) {
  */
 export function assertStats(value, resource = '/api/stats') {
   assertContract(resource, validateStats(value));
+  return value;
+}
+
+/**
+ * Lanza `ContractError` con el primer fallo si la configuración no cumple el contrato.
+ *
+ * @template T
+ * @param {T} value
+ * @param {string} [resource]
+ * @returns {T}
+ */
+export function assertSettings(value, resource = '/api/settings') {
+  assertContract(resource, validateSettings(value));
   return value;
 }
 

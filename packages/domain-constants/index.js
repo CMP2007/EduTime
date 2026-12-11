@@ -9,6 +9,10 @@ export const HOURS_MAX = 23;
 export const MINUTES_MAX = 59;
 export const DURATION_MAX = HOURS_MAX * 60 + MINUTES_MAX;
 
+/** Límites de la configuración diaria. */
+export const REST_QUOTA_MAX = 6;
+export const HEALTH_WARNING_MINUTES = 600;
+
 export const PERIODS = ['day', 'week', '2w', 'month', '3m', '6m', '12m', 'year'];
 
 export const PERIOD_OPTIONS = [

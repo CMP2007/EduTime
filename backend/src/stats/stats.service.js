@@ -1,12 +1,19 @@
 // @ts-check
 import { ValidationError } from '../errors.js';
 import { sessionsRepository } from '../sessions/sessions.repository.js';
+import { settingsService } from '../settings/settings.service.js';
 import { themesRepository } from '../themes/themes.repository.js';
-import { addDays, enumerateDays, getRange, isValidPeriod, todayString } from '../utils/date.js';
+import { addDays, enumerateDays, getRange, isValidPeriod, startOfWeek, todayString } from '../utils/date.js';
 import { GOAL_MINUTES, PERIODS } from 'domain-constants';
-import { isValidDateString, clampDateRange, RANGE_CLAMP_NOTICE } from 'domain-dates';
+import {
+  clampDateRange,
+  compareDateStrings,
+  isValidDateString,
+  RANGE_CLAMP_NOTICE,
+} from 'domain-dates';
+import { computeStreak, evaluateDays, weekRestSummary } from 'domain-settings';
 
-/** Constante de meta diaria (3 h). */
+/** Constante de meta diaria por defecto (3 h). */
 export { GOAL_MINUTES };
 
 function sumByDate(sessions) {
@@ -57,43 +64,43 @@ function findLongest(sessions) {
   );
 }
 
-/** Racha = días consecutivos en los que se cumplió la meta, hasta la fecha de referencia. */
-function computeStreaks(goalDates, reference) {
-  const today = reference || todayString();
-  const sorted = [...goalDates].filter((date) => date <= today).sort();
-  if (sorted.length === 0) return { current: 0, best: 0 };
-
-  let best = 1;
-  let run = 1;
-  for (let index = 1; index < sorted.length; index += 1) {
-    run = addDays(sorted[index - 1], 1) === sorted[index] ? run + 1 : 1;
-    if (run > best) best = run;
+/** Enumeración interna sin el límite de rango de las entradas de usuario. */
+function enumerateAllDays(from, to) {
+  const days = [];
+  for (let cursor = from; compareDateStrings(cursor, to) <= 0; cursor = addDays(cursor, 1)) {
+    days.push(cursor);
   }
-
-  const set = new Set(sorted);
-  let cursor = set.has(today) ? today : addDays(today, -1);
-  let current = 0;
-  while (set.has(cursor)) {
-    current += 1;
-    cursor = addDays(cursor, -1);
-  }
-
-  return { current, best };
+  return days;
 }
 
 /**
- * Memoiza el cálculo de la racha (B5-3). La clave incluye el día de referencia
- * y las fechas con meta, así que nunca devuelve un resultado obsoleto: si
- * cambian los datos o pasa la medianoche, se recalcula.
+ * Firma de los estados que influyen en la racha. Incluye la meta, si se cumplió
+ * y si el día era libre; así la caché no devuelve un resultado obsoleto.
  */
-export function createStreakMemo(compute = computeStreaks) {
+function streakSignature(days) {
+  if (!Array.isArray(days)) return '';
+
+  return days
+    .map((day) =>
+      typeof day === 'string'
+        ? day
+        : `${day.date}:${day.goalMinutes}:${day.goalMet ? 1 : 0}:${day.restDay ? 1 : 0}`,
+    )
+    .join(',');
+}
+
+/**
+ * Memoiza el cálculo de la racha. La clave incluye el día de referencia y la
+ * firma de los estados, así que se recalcula si cambian los datos o el día.
+ */
+export function createStreakMemo(compute = computeStreak) {
   let lastKey = null;
   let lastResult = null;
 
-  return (goalDates, today) => {
-    const key = `${today}|${goalDates.join(',')}`;
+  return (days, today) => {
+    const key = `${today}|${streakSignature(days)}`;
     if (key !== lastKey) {
-      lastResult = compute(goalDates, today);
+      lastResult = compute(days, today);
       lastKey = key;
     }
     return lastResult;
@@ -101,14 +108,6 @@ export function createStreakMemo(compute = computeStreaks) {
 }
 
 const streakMemo = createStreakMemo();
-
-/** Crea un día del heatmap con el minutos de la fecha y el umbral. */
-function buildHeatmap(totalsByDate, from, to) {
-  return enumerateDays(from, to).map((date) => {
-    const minutes = totalsByDate.get(date) ?? 0;
-    return { date, minutes, goalMet: minutes >= GOAL_MINUTES };
-  });
-}
 
 export const statsService = {
   /** @returns {Promise<import('domain-contracts').Stats>} */
@@ -134,10 +133,12 @@ export const statsService = {
 
     const periodKey = period ?? 'week';
     const heatmapKey = heatmap ?? 'week';
+    const today = todayString();
 
-    const [sessions, themes] = await Promise.all([
+    const [sessions, themes, versions] = await Promise.all([
       sessionsRepository.findAll(),
       themesRepository.findAll(),
+      settingsService.getVersions(),
     ]);
     const themeNames = buildThemeNames(sessions, themes);
 
@@ -154,18 +155,56 @@ export const statsService = {
     );
 
     const totalsByDate = sumByDate(sessions);
-    const goalDays = [...totalsByDate.values()].filter((minutes) => minutes >= GOAL_MINUTES).length;
-    const goalDates = [...totalsByDate.entries()]
-      .filter(([, minutes]) => minutes >= GOAL_MINUTES)
-      .map(([dateKey]) => dateKey);
+    const sessionDates = [...totalsByDate.keys()];
+
+    // La racha necesita todos los días desde la primera clase hasta hoy para no
+    // confundir un hueco con un día libre. El resto de fechas (referencia,
+    // calendario y semana en curso) se evalúan en la misma pasada.
+    const firstRelevant = sessionDates.length > 0
+      ? sessionDates.reduce((min, value) => (compareDateStrings(value, min) < 0 ? value : min), today)
+      : today;
+    const historyStart = startOfWeek(compareDateStrings(firstRelevant, today) < 0 ? firstRelevant : today);
+    const historyDates = enumerateAllDays(historyStart, today);
+
+    const weekStart = startOfWeek(today);
+    const currentWeekDates = enumerateAllDays(weekStart, addDays(weekStart, 6));
+    const heatmapDates = enumerateDays(heatmapClamped.from, heatmapClamped.to);
+
+    const wanted = [
+      ...new Set([
+        ...historyDates,
+        ...heatmapDates,
+        ...currentWeekDates,
+        ...sessionDates,
+        reference,
+      ]),
+    ].sort(compareDateStrings);
+
+    const states = evaluateDays({ dates: wanted, minutesByDate: totalsByDate, versions, today });
+    const byDate = new Map(states.map((state) => [state.date, state]));
+
+    const stateFor = (date) => byDate.get(date);
+
+    // Global: todos los días con clases, también los futuros, como antes.
+    const goalDays = sessionDates.filter((sessionDate) => stateFor(sessionDate)?.goalMet).length;
+    const restDays = sessionDates.filter((sessionDate) => {
+      const state = stateFor(sessionDate);
+      return state?.restDay && !state.goalMet;
+    }).length;
+
+    const streakStates = states.filter(
+      (state) => compareDateStrings(state.date, today) <= 0,
+    );
 
     const periodTotals = sumByDate(periodSessions);
     const activeDaysInPeriod = periodTotals.size;
-    const goalDaysInPeriod = [...periodTotals.values()].filter(
-      (minutes) => minutes >= GOAL_MINUTES,
+    const goalDaysInPeriod = [...periodTotals.keys()].filter(
+      (sessionDate) => stateFor(sessionDate)?.goalMet,
     ).length;
 
     const longest = findLongest(periodSessions);
+
+    const referenceState = stateFor(reference);
     const todayMinutes = totalsByDate.get(reference) ?? 0;
 
     // Determinar si hubo recorte
@@ -201,22 +240,37 @@ export const statsService = {
         totalSessions: sessions.length,
         activeDays: totalsByDate.size,
         goalDays,
-        streak: streakMemo(goalDates, todayString()),
+        restDays,
+        streak: streakMemo(streakStates, today),
       },
       today: {
         date: reference,
         minutes: todayMinutes,
-        goalMinutes: GOAL_MINUTES,
-        goalMet: todayMinutes >= GOAL_MINUTES,
+        goalMinutes: referenceState?.goalMinutes ?? GOAL_MINUTES,
+        goalMet: referenceState?.goalMet ?? false,
+        restDay: referenceState?.restDay ?? false,
       },
       heatmap: {
         range: heatmapRange.key,
         label: heatmapRange.label,
         from: heatmapClamped.from,
         to: heatmapClamped.to,
-        goalMinutes: GOAL_MINUTES,
-        days: buildHeatmap(totalsByDate, heatmapClamped.from, heatmapClamped.to),
+        days: heatmapDates.map((day) => {
+          const state = stateFor(day);
+          return {
+            date: day,
+            minutes: state?.minutes ?? 0,
+            goalMinutes: state?.goalMinutes ?? GOAL_MINUTES,
+            goalMet: state?.goalMet ?? false,
+            restDay: state?.restDay ?? false,
+          };
+        }),
       },
+      rest: weekRestSummary({
+        versions,
+        today,
+        days: currentWeekDates.map((day) => stateFor(day)),
+      }),
       notice,
     };
   },

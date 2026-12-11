@@ -53,3 +53,83 @@
   min-height: var(--textarea-min-height);
   overflow: hidden;
 }
+
+/* Casilla de verificación: conserva el tamaño natural dentro de una fila. */
+.control--checkbox {
+  width: auto;
+  padding: 0;
+  accent-color: var(--primary);
+}
+
+/* Rejilla y duración compartidas por los formularios de clase y de meta. */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.duration {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.duration__inputs {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.duration__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.duration__item input {
+  width: var(--duration-input-width);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.duration__item span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Duración de solo lectura en el formulario final del cronómetro. */
+.duration__locked {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Formulario de meta: días de la semana y aviso de salud. */
+.goal-settings__day-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 4px;
+}
+
+.goal-settings__day {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.goal-settings__warning {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--warning);
+  border-radius: 10px;
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-size: 0.85rem;
+}
+

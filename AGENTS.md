@@ -12,8 +12,8 @@ Guía para agentes de IA que trabajen en este repositorio. Léela antes de tocar
 
 - **Frontend**: React 19 + Vite (JavaScript/JSX).
 - **Backend**: Node.js + Express 5.
-- **Persistencia**: archivos JSON (`backend/data/sessions.json` y `backend/data/themes.json`), ignorados por git.
-- **Monorepo**: npm workspaces (`frontend` y `backend`).
+- **Persistencia**: archivos JSON (`backend/data/sessions.json`, `backend/data/themes.json` y `backend/data/settings.json`), ignorados por git.
+- **Monorepo**: npm workspaces (`frontend`, `backend` y `packages`).
 
 ## Cómo trabajar con el agente
 
@@ -48,7 +48,7 @@ npm run lint         # ESLint sobre todo el monorepo
 ```
 
 - Frontend: http://localhost:5173 · Backend: http://localhost:3001 (`127.0.0.1` por defecto; `HOST=0.0.0.0` lo expone).
-- Tests: backend con `node --test` (`backend/test/`), frontend con Vitest + jsdom (`frontend/test/`), contrato con `node --test` (`packages/domain-contracts`) y E2E con Playwright + Chromium (`e2e/`). Convención: `*.test.js` / `*.test.jsx`.
+- Tests: backend con `node --test` (`backend/test/`), frontend con Vitest + jsdom (`frontend/test/`), contrato y paquetes de dominio con `node --test` (`packages/domain-contracts`, `packages/domain-settings`…) y E2E con Playwright + Chromium (`e2e/`). Convención: `*.test.js` / `*.test.jsx`.
 - E2E: comando separado de `npm test`; usa `e2e/.data` y `STUDYTRACK_DATA_DIR` para no tocar `backend/data`. Antes de la primera ejecución: `npx playwright install chromium`.
 - Linter: ESLint (flat config en `eslint.config.js`).
 - `~/.npmrc` fija `save-exact=true` e `ignore-scripts=true`: las dependencias se instalan con versión exacta.
@@ -74,6 +74,7 @@ packages/
   domain-dates/                # isValidDateString, compareDateStrings, clampDateRange
   domain-contracts/            # contrato de la API (typedefs + assert/validate runtime)
   domain-themes/               # normalizeThemeName, isSameThemeName, compareThemeNames
+  domain-settings/             # validación, versiones por fecha, días libres y racha
 backend/src/
   server.js, serverConfig.js, app.js, errors.js
   storage/fileStore.js         # lectura/escritura atómica de los JSON
@@ -82,6 +83,7 @@ backend/src/
   sessions/                    # repository (datos), validation (campos), service (reglas), routes (HTTP)
   themes/                      # repository, validation, service (reasignación), routes
   seed/                        # datos de ejemplo bajo demanda (POST /api/seed)
+  settings/                    # repository, service y routes de /api/settings
   stats/                       # racha, periodos, temáticas, heatmap (/api/stats)
   utils/date.js                # utilidades de fecha y periodos
 backend/test/                  # espejo de backend/src/; la capa de datos se simula
@@ -99,7 +101,8 @@ frontend/src/
   seed/                        # aviso de datos de ejemplo: api + diálogo
   sessions/                    # api, hooks, formulario, historial y nota reducible
                                # (notePreview.js, useNoteLayout.js, SessionNotes.jsx)
-  stats/                       # api, hook, tarjetas, heatmap y preferencia de periodo
+  settings/                    # api, hook y formulario en línea de meta y días libres
+  stats/                       # api, hook, tarjetas, descansos, heatmap y preferencia de periodo
   themes/                      # api, hook, selector, gestor y borrado
   utils/                       # helpers de tiempo y fecha
   styles/                      # hojas por responsabilidad; index.css fija el orden
@@ -107,7 +110,7 @@ frontend/src/
 
 ### Modelo, reglas y API (fuente oficial: [`README.md`](README.md))
 
-Reglas de negocio, modelo (`Theme` y `Session` con `themeId`/`themeName`) y endpoints (`/api/sessions`, `/api/themes`, `/api/seed`, `/api/stats`) se mantienen en `README.md`. Esta guía conserva lo operativo: capas, convenciones y flujo SDD.
+Reglas de negocio, modelo (`Theme`, `Session` con `themeId`/`themeName` y `Settings`) y endpoints (`/api/sessions`, `/api/themes`, `/api/settings`, `/api/seed`, `/api/stats`) se mantienen en `README.md`. Esta guía conserva lo operativo: capas, convenciones y flujo SDD.
 
 ## Convenciones de código
 
@@ -116,13 +119,14 @@ Reglas de negocio, modelo (`Theme` y `Session` con `themeId`/`themeName`) y endp
 - **Backend**: `server.js` solo arranca; rutas en `*.routes.js`, lógica en `*.service.js`, datos en `*.repository.js` (principio 3).
 - **Repositorios**: patrón fábrica (`createXRepository(store)`) con almacenamiento inyectable para poder simularlo en tests. Devuelven copias (`{ ...item }`).
 - **Frontend**: un componente por archivo; datos en hooks (`use*.js`) y HTTP en `*.api.js`.
-- **Estilos**: `frontend/src/styles/index.css` es el único punto de entrada (lo importa `main.jsx`) y solo contiene `@import` en orden de cascada. Cada hoja cubre una responsabilidad (tokens, base, botones, pestañas, tarjetas, formularios, sesiones, estadísticas, heatmap, modales, temáticas, cronómetro y utilidades) y no supera 200 líneas; `frontend/test/styles.test.js` lo comprueba. Los colores viven solo en `tokens.css` y los controles se estilan con la clase `.control`.
+- **Estilos**: `frontend/src/styles/index.css` es el único punto de entrada (lo importa `main.jsx`) y solo contiene `@import` en orden de cascada. Cada hoja cubre una responsabilidad (tokens, base, botones, pestañas, tarjetas, formularios, sesiones, estadísticas, descansos, heatmap, modales, temáticas, cronómetro y utilidades) y no supera 200 líneas; `frontend/test/styles.test.js` lo comprueba. Los colores viven solo en `tokens.css` y los controles se estilan con la clase `.control`.
 - **Cronómetro en vivo**: el estado de `frontend/src/live/` vive en `localStorage` (clave `studytrack.live-timer.v1`), no en la API ni en los JSON del backend; `liveTimer.js` es dominio puro, `liveTimerStorage.js` la persistencia y `useLiveTimer.js` la máquina de estados. La tarjeta se ancla al hueco del botón de inicio con `anchorPosition.js` y `useAnchoredPosition.js` (`position: absolute` sobre el documento, fuera del flujo): se recoloca al redimensionar y se desplaza con la página al hacer scroll, no acompaña al usuario; sus controles usan `--live-timer-button-height` para que la tarjeta abierta no tape el contenido. Usa `--live-timer-shadow` (más suave que la de los modales), se contrae al salir el foco o al pulsar fuera —también cuando se expande sola al restaurar sin recibir foco— y el aviso de restauración se limpia al reanudar. Sus tests están en `frontend/test/live/`.
 - **Periodo recordado**: `frontend/src/stats/periodPreference.js` guarda en `localStorage` (`studytrack.period.home.v1` y `studytrack.period.stats.v1`) el periodo elegido en Inicio (rango del calendario) y Estadísticas; la fecha de referencia y los filtros no se persisten. Un valor ausente o inválido cae en `week` e Inicio no admite `day`.
-- **Contrato de datos**: `packages/domain-contracts` es la fuente única de `/api/themes`, `/api/stats` y `/api/sessions`. El frontend valida con `assertTheme`, `assertThemeList`, `assertStats`, `assertSession` o `assertSessionList`; el backend usa las mismas funciones en sus tests. Se valida presencia, tipo y obligatoriedad (no formatos ni reglas de negocio) y se toleran campos extra. Un fallo lanza `ContractError` con la ruta del primer campo inválido (`summary.totalMinutes`, `[1].durationMinutes`).
+- **Contrato de datos**: `packages/domain-contracts` es la fuente única de `/api/themes`, `/api/settings`, `/api/stats` y `/api/sessions`. El frontend valida con `assertTheme`, `assertThemeList`, `assertSettings`, `assertStats`, `assertSession` o `assertSessionList`; el backend usa las mismas funciones en sus tests. Se valida presencia, tipo y obligatoriedad (no formatos ni reglas de negocio) y se toleran campos extra. Un fallo lanza `ContractError` con la ruta del primer campo inválido (`summary.totalMinutes`, `[1].durationMinutes`).
 - **Temáticas**: `packages/domain-themes` es la fuente única para normalizar (`normalizeThemeName`), comparar duplicados (`isSameThemeName`) y ordenar (`compareThemeNames`). Se conserva el nombre visible; la comparación ignora extremos, mayúsculas y tildes.
 - **Fechas**: `packages/domain-dates` es la fuente única para validar (`isValidDateString`), comparar por tupla (`compareDateStrings`) y recortar rangos derivados (`clampDateRange`). Las entradas de usuario se validan, nunca se recortan; solo los rangos del sistema se recortan a 1990-01-01–9999-12-31 y, si cambian, la API lo comunica en `notice`.
-- **Arranque**: `backend/src/startup/validateStoredData.js` valida los datos guardados antes de servir (clase con `themeId` existente, sin `title` antiguo). Un dato incoherente falla con mensaje explícito y no sobrescribe nada. Los datos de ejemplo solo se escriben con `POST /api/seed`, nunca al arrancar. El directorio de datos se puede sobrescribir con `STUDYTRACK_DATA_DIR` (por defecto `backend/data`); la suite E2E lo usa para aislar `e2e/.data`.
+- **Configuración diaria**: `packages/domain-settings` es la fuente única de la meta, el cupo de días libres, las vigencias por fecha, el consumo de sueltos y la racha. `settings.json` es un array de versiones `{ effectiveDate, goalMinutes, quota, fixedDays }`; `GET /api/settings` devuelve la vigente hoy y `PUT` guarda o sustituye la del día local. Al arrancar solo se valida la estructura; los rangos se validan al leer y provocan `422`, de modo que la UI puede corregirlos desde Inicio. Las estadísticas calculan la meta y el descanso de cada fecha en una misma pasada; la mejor racha no se persiste.
+- **Arranque**: `backend/src/startup/validateStoredData.js` valida los datos guardados antes de servir (clase con `themeId` existente, sin `title` antiguo y estructura de las versiones de `settings.json`). Un dato incoherente falla con mensaje explícito y no sobrescribe nada. Los datos de ejemplo solo se escriben con `POST /api/seed`, nunca al arrancar. El directorio de datos se puede sobrescribir con `STUDYTRACK_DATA_DIR` (por defecto `backend/data`); la suite E2E lo usa para aislar `e2e/.data`.
 - **Estilo**: punto y coma, comillas simples, 2 espacios, funciones flecha, sin clases (excepción: `ErrorBoundary` por `componentDidCatch`).
 - El frontend usa `/api` relativo (sin `VITE_API_URL`); el proxy de Vite lo reenvía al backend, configurable con `VITE_PROXY_TARGET` en el entorno o en el `.env` de la raíz (el proceso tiene prioridad; por defecto `http://localhost:3001`).
 - El backend no usa CORS ni emite `Access-Control-Allow-Origin`; escucha en `127.0.0.1` y solo se expone con `HOST` explícito.

@@ -4,6 +4,7 @@ import { after, afterEach, before, describe, it, mock, beforeEach } from 'node:t
 import app from '../src/app.js';
 import { statsService } from '../src/stats/stats.service.js';
 import { sessionsRepository } from '../src/sessions/sessions.repository.js';
+import { settingsRepository } from '../src/settings/settings.repository.js';
 import { themesRepository } from '../src/themes/themes.repository.js';
 import { assertSession, assertSessionList, assertStats, assertTheme, assertThemeList } from 'domain-contracts';
 
@@ -270,6 +271,7 @@ describe('app · validación de fechas y avisos (T5)', () => {
 
   it('GET /api/stats?date=9999-12-31&period=week responde 200, recorta el heatmap y avisa', async () => {
     mock.method(sessionsRepository, 'findAll', async () => []);
+    mock.method(settingsRepository, 'findAll', async () => []);
 
     const response = await fetch(`${baseUrl}/api/stats?date=9999-12-31&period=week`);
 

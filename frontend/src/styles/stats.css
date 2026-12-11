@@ -91,3 +91,25 @@
   color: var(--muted);
   font-size: 0.88rem;
 }
+
+/* Tarjeta «Meta de hoy»: rueda de ajustes y formulario en línea. */
+.goal-card__top {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+
+.goal-card__settings {
+  display: grid;
+  place-items: center;
+  width: var(--icon-button-size);
+  min-height: var(--icon-button-size);
+  padding: 0;
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.goal-card__recovery .error {
+  font-weight: 600;
+}
+

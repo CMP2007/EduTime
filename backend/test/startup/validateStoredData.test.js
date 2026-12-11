@@ -30,10 +30,21 @@ function buildSession(overrides = {}) {
   };
 }
 
-function validate({ sessions = null, themes = null } = {}) {
+function buildVersion(effectiveDate, overrides = {}) {
+  return {
+    effectiveDate,
+    goalMinutes: 180,
+    quota: 0,
+    fixedDays: [],
+    ...overrides,
+  };
+}
+
+function validate({ sessions = null, themes = null, settings = null } = {}) {
   return validateStoredData({
     sessionsStore: createStore(sessions),
     themesStore: createStore(themes),
+    settingsStore: createStore(settings),
   });
 }
 
@@ -127,23 +138,71 @@ describe('validateStoredData · formato antiguo e integridad', () => {
   it('no escribe nada, ni siquiera cuando los datos son válidos', async () => {
     const sessionsStore = createStore([buildSession()]);
     const themesStore = createStore([buildTheme()]);
+    const settingsStore = createStore([buildVersion('2026-12-10')]);
     const sessionsWrite = mock.method(sessionsStore, 'writeData', async () => {});
     const themesWrite = mock.method(themesStore, 'writeData', async () => {});
+    const settingsWrite = mock.method(settingsStore, 'writeData', async () => {});
 
-    await validateStoredData({ sessionsStore, themesStore });
+    await validateStoredData({ sessionsStore, themesStore, settingsStore });
 
     assert.equal(sessionsWrite.mock.callCount(), 0);
     assert.equal(themesWrite.mock.callCount(), 0);
+    assert.equal(settingsWrite.mock.callCount(), 0);
   });
 
-  it('propaga el fallo de lectura de cualquiera de los dos almacenes', async () => {
+  it('propaga el fallo de lectura de cualquiera de los tres almacenes', async () => {
     await assert.rejects(
       () =>
         validateStoredData({
           sessionsStore: { readData: async () => { throw new Error('JSON corrupto'); } },
           themesStore: createStore([]),
+          settingsStore: createStore([]),
         }),
       /JSON corrupto/,
+    );
+
+    await assert.rejects(
+      () =>
+        validateStoredData({
+          sessionsStore: createStore([]),
+          themesStore: createStore([]),
+          settingsStore: { readData: async () => { throw new Error('Configuración corrupta'); } },
+        }),
+      /Configuración corrupta/,
+    );
+  });
+});
+
+describe('validateStoredData · configuración', () => {
+  it('acepta un arranque sin configuración y versiones válidas', async () => {
+    await assert.doesNotReject(() => validate({ settings: [] }));
+    await assert.doesNotReject(() =>
+      validate({ settings: [buildVersion('2026-01-01'), buildVersion('2026-12-10')] }),
+    );
+  });
+
+  it('acepta una configuración con rangos fuera de negocio para poder corregirla en la UI', async () => {
+    await assert.doesNotReject(() =>
+      validate({ settings: [buildVersion('2026-12-10', { goalMinutes: 0, quota: 99 })] }),
+    );
+  });
+
+  it('falla si una versión no tiene una estructura válida', async () => {
+    await assert.rejects(
+      () => validate({ settings: [{ effectiveDate: '2026-02-31' }] }),
+      /versión inválida en la posición 0.*fecha de vigencia/i,
+    );
+
+    await assert.rejects(
+      () => validate({ settings: [buildVersion('2026-12-10', { fixedDays: 'sábado' })] }),
+      /versión inválida en la posición 0/,
+    );
+  });
+
+  it('falla si el archivo no contiene una lista de versiones', async () => {
+    await assert.rejects(
+      () => validate({ settings: {} }),
+      /lista de versiones/,
     );
   });
 });
