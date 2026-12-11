@@ -258,21 +258,21 @@ function ruleBody(css, selector) {
 
 describe('duración a 375 px (RF-7 y RF-8)', () => {
   it('permite encoger el bloque y cada elemento de la fila', () => {
-    const forms = cssSource('forms.css');
+    const sessions = cssSource('sessions.css');
     const selectors = ['.duration', '.duration__inputs', '.duration__item', '.duration__item input'];
 
     for (const selector of selectors) {
-      expect(ruleBody(forms, selector), `${selector} sin min-width`).toContain('min-width: 0');
+      expect(ruleBody(sessions, selector), `${selector} sin min-width`).toContain('min-width: 0');
     }
   });
 
   it('limita el campo al ancho disponible y conserva la fila', () => {
-    const forms = cssSource('forms.css');
-    const input = ruleBody(forms, '.duration__item input');
+    const sessions = cssSource('sessions.css');
+    const input = ruleBody(sessions, '.duration__item input');
 
     expect(input).toContain('width: var(--duration-input-width)');
     expect(input).toContain('max-width: 100%');
-    expect(ruleBody(forms, '.duration__inputs')).not.toContain('flex-direction: column');
+    expect(ruleBody(sessions, '.duration__inputs')).not.toContain('flex-direction: column');
   });
 });
 

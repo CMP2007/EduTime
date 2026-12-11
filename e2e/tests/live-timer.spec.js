@@ -57,9 +57,7 @@ test('inicia, pausa, continúa, recarga, cruza el umbral y finaliza la clase', a
 
   const restored = page.getByRole('region', { name: 'Cronómetro de clase en vivo' });
   await expect(page.getByText(/El cronómetro se ha restaurado en pausa/)).toBeVisible();
-  // La recarga mientras corre puede añadir el segundo que tarda en dispararse
-  // `pagehide`; el tiempo restaurado debe seguir siendo 14:30 o 14:31.
-  await expect(restored.getByRole('timer')).toHaveText(/^00:14:3[01]$/);
+  await expect(restored.getByRole('timer')).toHaveText('00:14:30');
   await expect(restored.getByText('En pausa', { exact: true })).toBeVisible();
 
   // Tras recargar la tarjeta está expandida sin foco; un clic fuera la contrae.

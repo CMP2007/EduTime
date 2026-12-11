@@ -1,12 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  HEALTH_WARNING_MINUTES,
-  PERIODS,
-  PERIOD_OPTIONS,
-  REST_QUOTA_MAX,
-} from '../index.js';
+import { PERIODS, PERIOD_OPTIONS } from '../index.js';
 
 describe('domain-constants · periodos', () => {
   it('mantiene alineadas las claves de PERIODS y PERIOD_OPTIONS', () => {
@@ -38,12 +33,5 @@ describe('domain-constants · periodos', () => {
 
     assert.equal(labels['12m'], 'Últimos 12 meses');
     assert.equal(labels.year, 'Año natural (ene–dic)');
-  });
-});
-
-describe('domain-constants · configuración diaria', () => {
-  it('fija el cupo máximo de días libres y el umbral del aviso de salud', () => {
-    assert.equal(REST_QUOTA_MAX, 6);
-    assert.equal(HEALTH_WARNING_MINUTES, 600);
   });
 });

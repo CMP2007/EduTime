@@ -20,9 +20,8 @@ export function splitDuration(totalMinutes) {
   return { hours: Math.floor(minutes / 60), minutes: minutes % 60 };
 }
 
-/** Porcentaje de la meta diaria (0-100). La meta vigente se pasa por parámetro. */
-export function goalProgress(minutes, goalMinutes = GOAL_MINUTES) {
-  const goal = goalMinutes > 0 ? goalMinutes : GOAL_MINUTES;
-  const percentage = Math.round(((minutes || 0) / goal) * 100);
+/** Porcentaje de la meta diaria (0-100). */
+export function goalProgress(minutes) {
+  const percentage = Math.round(((minutes || 0) / GOAL_MINUTES) * 100);
   return Math.max(0, Math.min(100, percentage));
 }

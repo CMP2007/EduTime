@@ -1,19 +1,16 @@
 import { render, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ApiError } from '../../src/api/ApiError.js';
 import { DataRefreshProvider } from '../../src/context/DataRefreshContext.jsx';
 import StatsDashboard from '../../src/stats/StatsDashboard.jsx';
-import { buildSettings, buildStats } from '../fixtures/contracts.js';
+import { buildStats } from '../fixtures/contracts.js';
 
-const { statsApiMock, settingsApiMock, todayStringMock } = vi.hoisted(() => ({
+const { statsApiMock, todayStringMock } = vi.hoisted(() => ({
   statsApiMock: { get: vi.fn() },
-  settingsApiMock: { get: vi.fn(), save: vi.fn() },
   todayStringMock: vi.fn(() => '2026-10-10'),
 }));
 
 vi.mock('../../src/stats/stats.api.js', () => ({ statsApi: statsApiMock }));
-vi.mock('../../src/settings/settings.api.js', () => ({ settingsApi: settingsApiMock }));
 
 vi.mock('../../src/utils/date.js', async (importOriginal) => {
   const actual = await importOriginal();
@@ -26,9 +23,6 @@ const CLAMP_NOTICE =
 
 beforeEach(() => {
   statsApiMock.get.mockReset();
-  settingsApiMock.get.mockReset();
-  settingsApiMock.save.mockReset();
-  settingsApiMock.get.mockResolvedValue(buildSettings());
   todayStringMock.mockReturnValue('2026-10-10');
 });
 
@@ -123,84 +117,6 @@ describe('StatsDashboard · rango del calendario', () => {
 
     expect(todayCell.getAttribute('aria-current')).toBe('date');
     expect(todayCell.getAttribute('title')).toContain('15 oct 2026');
-  });
-});
-
-describe('StatsDashboard · días libres (RF-25 a RF-29)', () => {
-  it('muestra la tarjeta con el resumen de la semana cuando hay cupo', async () => {
-    statsApiMock.get.mockResolvedValue(
-      buildStats({
-        rest: { quota: 3, fixedDays: [5], looseTotal: 2, looseAvailable: 1 },
-      }),
-    );
-
-    renderDashboard();
-
-    expect(await screen.findByText('Días libres')).toBeTruthy();
-    expect(screen.getByText('Día libre: sábado')).toBeTruthy();
-    expect(screen.getByText('Días de descanso disponibles: 1')).toBeTruthy();
-    expect(screen.getByText('Días libres').closest('.card').closest('.cards')).toBeTruthy();
-  });
-
-  it('no muestra la tarjeta cuando el cupo es 0', async () => {
-    statsApiMock.get.mockResolvedValue(buildStats());
-
-    renderDashboard();
-
-    await screen.findByText('Meta de hoy');
-    expect(screen.queryByText('Días libres')).toBeNull();
-  });
-
-  it('mantiene la tarjeta visible con 0 descansos disponibles', async () => {
-    statsApiMock.get.mockResolvedValue(
-      buildStats({
-        rest: { quota: 2, fixedDays: [], looseTotal: 2, looseAvailable: 0 },
-      }),
-    );
-
-    renderDashboard();
-
-    expect(await screen.findByText('Días de descanso disponibles: 0')).toBeTruthy();
-  });
-});
-
-describe('StatsDashboard · configuración guardada inválida (RF-13)', () => {
-  const INVALID_MESSAGE =
-    'La configuración guardada con vigencia 2026-01-01 no es válida: meta fuera de rango. Corrige la configuración desde Inicio.';
-
-  it('muestra el error, no pinta métricas y permite sustituirla desde Inicio', async () => {
-    statsApiMock.get
-      .mockRejectedValueOnce(new ApiError(INVALID_MESSAGE, 422))
-      .mockResolvedValue(buildStats());
-    settingsApiMock.save.mockResolvedValue(buildSettings());
-
-    renderDashboard();
-
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain(INVALID_MESSAGE);
-    expect(screen.queryByText('Días con actividad')).toBeNull();
-    expect(screen.queryByText('Calendario de actividad')).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Cambiar meta y días libres' }));
-
-    const hours = await screen.findByRole('spinbutton', { name: /horas/i });
-    expect(hours.value).toBe('3');
-    expect(screen.getByRole('spinbutton', { name: /cupo semanal/i }).value).toBe('0');
-    expect(screen.getByText(/se sustituirá la configuración no válida/)).toBeTruthy();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Guardar' }));
-
-    await waitFor(() =>
-      expect(settingsApiMock.save).toHaveBeenCalledWith({
-        goalMinutes: 180,
-        quota: 0,
-        fixedDays: [],
-      }),
-    );
-
-    expect(await screen.findByText('Meta de hoy')).toBeTruthy();
-    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
-    expect(screen.getByText('Días con actividad')).toBeTruthy();
   });
 });
 

@@ -3,7 +3,6 @@ import { afterEach, describe, it, mock } from 'node:test';
 
 import { assertStats } from 'domain-contracts';
 import { sessionsRepository } from '../src/sessions/sessions.repository.js';
-import { settingsRepository } from '../src/settings/settings.repository.js';
 import { themesRepository } from '../src/themes/themes.repository.js';
 import { createStreakMemo, GOAL_MINUTES, statsService } from '../src/stats/stats.service.js';
 import { addDays, todayString } from '../src/utils/date.js';
@@ -29,27 +28,10 @@ function buildSession(date, durationMinutes, themeId = 'theme-1') {
   };
 }
 
-/** Sustituye la lectura de los repositorios por listas en memoria. */
-function seed(sessions, themes = THEMES, versions = []) {
+/** Sustituye la lectura de ambos repositorios por listas en memoria. */
+function seed(sessions, themes = THEMES) {
   mock.method(sessionsRepository, 'findAll', async () => sessions.map((session) => ({ ...session })));
   mock.method(themesRepository, 'findAll', async () => themes.map((theme) => ({ ...theme })));
-  mock.method(settingsRepository, 'findAll', async () => structuredClone(versions));
-}
-
-function buildVersion(effectiveDate, overrides = {}) {
-  return {
-    effectiveDate,
-    goalMinutes: 180,
-    quota: 0,
-    fixedDays: [],
-    ...overrides,
-  };
-}
-
-/** Índice de día de la semana con lunes = 0. */
-function weekdayIndex(date) {
-  const [year, month, day] = date.split('-').map(Number);
-  return (new Date(Date.UTC(year, month - 1, day)).getUTCDay() + 6) % 7;
 }
 
 afterEach(() => {
@@ -228,13 +210,7 @@ describe('statsService.getStats · heatmap', () => {
     const stats = await statsService.getStats({ heatmap: 'week', heatmapDate: '2026-10-17' });
 
     assert.equal(stats.heatmap.days.length, 7);
-    assert.deepEqual(stats.heatmap.days[0], {
-      date: '2026-10-12',
-      minutes: 0,
-      goalMinutes: 180,
-      goalMet: false,
-      restDay: false,
-    });
+    assert.deepEqual(stats.heatmap.days[0], { date: '2026-10-12', minutes: 0, goalMet: false });
 
     const conMeta = stats.heatmap.days.find((day) => day.date === '2026-10-13');
     assert.equal(conMeta.minutes, 200);
@@ -287,196 +263,6 @@ describe('statsService.getStats · sin datos', () => {
     assert.deepEqual(stats.global.streak, { current: 0, best: 0 });
     assert.equal(stats.summary.longestClass, null);
     assert.deepEqual(stats.summary.subjects, []);
-  });
-});
-
-describe('statsService.getStats · meta y descansos por fecha', () => {
-  it('sin configuración usa 180 minutos, sin descansos y una tarjeta de descanso a cero', async () => {
-    seed([buildSession('2026-10-13', 200)]);
-
-    const stats = await statsService.getStats({ date: '2026-10-17' });
-
-    assert.equal(stats.today.goalMinutes, GOAL_MINUTES);
-    assert.equal(stats.today.restDay, false);
-    assert.equal(stats.heatmap.days[1].goalMinutes, GOAL_MINUTES);
-    assert.equal(stats.heatmap.days[1].restDay, false);
-    assert.equal(stats.global.restDays, 0);
-    assert.deepEqual(stats.rest, {
-      quota: 0,
-      fixedDays: [],
-      looseTotal: 0,
-      looseAvailable: 0,
-    });
-  });
-
-  it('usa la meta vigente de cada fecha en la tarjeta, los días con meta y el calendario', async () => {
-    seed(
-      [
-        buildSession('2026-10-14', 150),
-        buildSession('2026-10-15', 200),
-        buildSession('2026-10-16', 250),
-      ],
-      THEMES,
-      [
-        buildVersion('2026-01-01', { goalMinutes: 120 }),
-        buildVersion('2026-10-15', { goalMinutes: 240 }),
-      ],
-    );
-
-    const stats = await statsService.getStats({
-      period: 'week',
-      date: '2026-10-15',
-      heatmap: 'week',
-      heatmapDate: '2026-10-17',
-    });
-
-    assert.equal(stats.today.goalMinutes, 240);
-    assert.equal(stats.today.goalMet, false);
-    assert.equal(stats.summary.goalDays, 2);
-    assert.equal(stats.global.goalDays, 2);
-
-    const day14 = stats.heatmap.days.find((day) => day.date === '2026-10-14');
-    const day15 = stats.heatmap.days.find((day) => day.date === '2026-10-15');
-    const day16 = stats.heatmap.days.find((day) => day.date === '2026-10-16');
-
-    assert.equal(day14.goalMinutes, 120);
-    assert.equal(day14.goalMet, true);
-    assert.equal(day15.goalMinutes, 240);
-    assert.equal(day15.goalMet, false);
-    assert.equal(day16.goalMinutes, 240);
-    assert.equal(day16.goalMet, true);
-    assertStats(stats);
-  });
-
-  it('indica un día fijo como libre y no lo cuenta como sin meta', async () => {
-    const hoy = todayString();
-    const ayer = addDays(hoy, -1);
-    seed(
-      [buildSession(ayer, 200), buildSession(hoy, 30)],
-      THEMES,
-      [buildVersion(addDays(hoy, -30), { quota: 1, fixedDays: [weekdayIndex(hoy)] })],
-    );
-
-    const stats = await statsService.getStats({ date: hoy, heatmap: 'week' });
-
-    assert.equal(stats.today.restDay, true);
-    assert.equal(stats.today.goalMet, false);
-    assert.equal(stats.global.restDays, 1);
-    assert.equal(stats.global.goalDays, 1);
-    assert.equal(stats.global.streak.current, 1);
-
-    const day = stats.heatmap.days.find((entry) => entry.date === hoy);
-    assert.equal(day.restDay, true);
-    assert.equal(day.minutes, 30);
-    assertStats(stats);
-  });
-
-  it('un día libre que alcanza la meta suma a la racha y no cuenta como libre estudiado', async () => {
-    const hoy = todayString();
-    seed(
-      [buildSession(hoy, 200)],
-      THEMES,
-      [buildVersion(addDays(hoy, -30), { quota: 1, fixedDays: [weekdayIndex(hoy)] })],
-    );
-
-    const stats = await statsService.getStats({ date: hoy });
-
-    assert.equal(stats.today.restDay, true);
-    assert.equal(stats.today.goalMet, true);
-    assert.equal(stats.global.restDays, 0);
-    assert.equal(stats.global.goalDays, 1);
-    assert.equal(stats.global.streak.current, 1);
-  });
-
-  it('consume los sueltos en orden y no los marca como libres al agotarse', async () => {
-    seed([], THEMES, [buildVersion('2026-01-01', { quota: 1 })]);
-
-    const stats = await statsService.getStats({ heatmap: 'week', heatmapDate: '2026-10-17' });
-
-    const days = stats.heatmap.days;
-    assert.equal(days[0].date, '2026-10-12');
-    assert.equal(days[0].restDay, true);
-    assert.equal(days[1].restDay, false);
-    assert.equal(days[2].restDay, false);
-    assert.equal(days[3].restDay, false);
-    assert.equal(days[4].restDay, false);
-    assert.equal(days[5].restDay, false);
-    assert.equal(days[6].restDay, false);
-  });
-
-  it('un suelto consumido no rompe la mejor racha aunque el resto de la semana no cumpla', async () => {
-    seed(
-      [
-        buildSession('2026-10-12', 200),
-        buildSession('2026-10-14', 200),
-      ],
-      THEMES,
-      [buildVersion('2026-01-01', { quota: 1 })],
-    );
-
-    const stats = await statsService.getStats({ date: '2026-10-17' });
-
-    assert.equal(stats.global.streak.best, 2);
-    assert.equal(stats.global.streak.current, 0);
-  });
-
-  it('el resumen de la semana en curso no depende de la fecha de referencia', async () => {
-    seed([], THEMES, [buildVersion('2026-01-01', { quota: 3, fixedDays: [5] })]);
-
-    const oldReference = await statsService.getStats({ date: '2026-10-17' });
-    const todayReference = await statsService.getStats({ date: todayString() });
-
-    assert.deepEqual(oldReference.rest, todayReference.rest);
-    assert.equal(oldReference.rest.quota, 3);
-    assert.deepEqual(oldReference.rest.fixedDays, [5]);
-    assert.equal(oldReference.rest.looseTotal, 2);
-    assert.ok(oldReference.rest.looseAvailable >= 0);
-    assert.ok(oldReference.rest.looseAvailable <= 2);
-  });
-
-  it('indica un día fijo futuro como libre sin consumir sueltos', async () => {
-    const hoy = todayString();
-    const futura = addDays(hoy, 7);
-    seed(
-      [],
-      THEMES,
-      [buildVersion(addDays(hoy, -30), { quota: 1, fixedDays: [weekdayIndex(hoy)] })],
-    );
-
-    const stats = await statsService.getStats({
-      date: futura,
-      heatmap: 'day',
-      heatmapDate: futura,
-    });
-
-    assert.equal(stats.today.date, futura);
-    assert.equal(stats.today.restDay, true);
-    assert.equal(stats.today.minutes, 0);
-    assert.equal(stats.heatmap.days[0].restDay, true);
-  });
-
-  it('funciona con una fecha de referencia anterior a la primera clase', async () => {
-    seed([buildSession('2026-10-15', 200)]);
-
-    const stats = await statsService.getStats({ date: '2020-01-01' });
-
-    assert.equal(stats.today.minutes, 0);
-    assert.equal(stats.today.goalMet, false);
-    assert.equal(stats.today.restDay, false);
-    assertStats(stats);
-  });
-
-  it('responde 422 si la configuración guardada es inválida', async () => {
-    seed([], THEMES, [buildVersion('2026-01-01', { goalMinutes: 0 })]);
-
-    await assert.rejects(
-      () => statsService.getStats({ date: todayString() }),
-      (error) => {
-        assert.equal(error.status, 422);
-        assert.match(error.message, /no es válida/);
-        return true;
-      },
-    );
   });
 });
 
@@ -634,7 +420,6 @@ describe('statsService.getStats · racha memoizada (B5-3)', () => {
     const sessions = [buildSession(hoy, GOAL_MINUTES + 20)];
     mock.method(sessionsRepository, 'findAll', async () => sessions.map((session) => ({ ...session })));
     mock.method(themesRepository, 'findAll', async () => THEMES.map((theme) => ({ ...theme })));
-    mock.method(settingsRepository, 'findAll', async () => []);
 
     const first = await statsService.getStats({ date: hoy });
     const second = await statsService.getStats({ date: hoy });

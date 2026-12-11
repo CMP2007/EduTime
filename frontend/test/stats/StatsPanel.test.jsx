@@ -73,16 +73,6 @@ describe('StatsPanel · periodos y etiquetas', () => {
 });
 
 describe('StatsPanel', () => {
-  it('no fija una cifra de horas en la tarjeta de días con meta (RF-15)', async () => {
-    statsApiMock.get.mockResolvedValue(buildStats());
-    sessionsApiMock.list.mockResolvedValue([]);
-
-    renderPanel();
-
-    expect(await screen.findByText('Días que alcanzaron su meta')).toBeTruthy();
-    expect(screen.queryByText(/3h/)).toBeNull();
-  });
-
   it('muestra el error de la carga de sesiones en la lista, no "No hay clases"', async () => {
     statsApiMock.get.mockResolvedValue(buildStats());
     sessionsApiMock.list.mockRejectedValue(new Error('Fallo cargando las clases'));
@@ -152,23 +142,6 @@ describe('StatsPanel', () => {
     expect(await screen.findByText(/No se pudo conectar con el servicio/)).toBeTruthy();
     expect(screen.queryByText('0m')).toBeNull();
     expect(screen.queryByText('Horas del periodo')).toBeNull();
-  });
-
-  it('muestra el error explícito si la configuración guardada es inválida (RF-13)', async () => {
-    statsApiMock.get.mockRejectedValue(
-      new ApiError(
-        'La configuración guardada con vigencia 2026-01-01 no es válida: meta fuera de rango. Corrige la configuración desde Inicio.',
-        422,
-      ),
-    );
-
-    renderPanel();
-
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Corrige la configuración desde Inicio');
-    expect(screen.queryByText('Horas del periodo')).toBeNull();
-    expect(screen.queryByText('Global')).toBeNull();
-    expect(sessionsApiMock.list).not.toHaveBeenCalled();
   });
 
   it('oculta los datos anteriores cuando una recarga incumple el contrato', async () => {

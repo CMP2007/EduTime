@@ -8,7 +8,6 @@ import ActivityHeatmap from './ActivityHeatmap.jsx';
 import GoalTodayCard from './GoalTodayCard.jsx';
 import PeriodFilter, { PERIOD_OPTIONS } from './PeriodFilter.jsx';
 import { readStoredPeriod, saveStoredPeriod } from './periodPreference.js';
-import RestDaysCard from './RestDaysCard.jsx';
 import StreakCard from './StreakCard.jsx';
 import { useHeatmapWidth } from './useHeatmapWidth.js';
 import WeeklyHoursCard from './WeeklyHoursCard.jsx';
@@ -28,18 +27,16 @@ function StatsDashboard() {
   }
 
   const referenceDate = selectedDate || todayString();
-  const { stats, loading, error, errorStatus } = useStats({
+  const { stats, loading, error } = useStats({
     period: 'week',
     date: referenceDate,
     heatmap: heatmapRange,
     heatmapDate: todayString(),
   });
-  const recovery = errorStatus === 422;
 
-  if (error && !recovery) return <p className="error">{error}</p>;
-  if (!stats && !recovery) {
-    return <p className="muted">{loading ? 'Cargando resumen…' : 'Sin datos.'}</p>;
-  }
+
+  if (error) return <p className="error">{error}</p>;
+  if (!stats) return <p className="muted">{loading ? 'Cargando resumen…' : 'Sin datos.'}</p>;
 
   return (
     <div className="dashboard">
@@ -50,7 +47,7 @@ function StatsDashboard() {
         onChange={({ date }) => setSelectedDate(date || null)}
       />
 
-      {selectedDate && !recovery && (
+      {selectedDate && (
         <div className="selection-banner">
           <span>
             Mostrando datos del <strong>{formatDateLong(selectedDate)}</strong>
@@ -61,65 +58,51 @@ function StatsDashboard() {
         </div>
       )}
 
-      {recovery && <p className="error" role="alert">{error}</p>}
-      {stats?.notice && <StatusNotice>{stats.notice}</StatusNotice>}
+      {stats.notice && <StatusNotice>{stats.notice}</StatusNotice>}
 
       <div className="cards">
-        {recovery ? (
-          <GoalTodayCard recovery recoveryMessage={error} />
-        ) : (
-          <>
-            <GoalTodayCard today={stats.today} selected={Boolean(selectedDate)} />
-            <WeeklyHoursCard
-              minutes={stats.summary.totalMinutes}
-              dayMinutes={stats.today.minutes}
-              selected={Boolean(selectedDate)}
-            />
-            <StreakCard streak={stats.global.streak} />
-            <ActivityDaysCard
-              activeDays={stats.global.activeDays}
-              goalDays={stats.global.goalDays}
-              restDays={stats.global.restDays}
-            />
-            {stats.rest.quota > 0 && <RestDaysCard rest={stats.rest} />}
-          </>
-        )}
+        <GoalTodayCard today={stats.today} selected={Boolean(selectedDate)} />
+        <WeeklyHoursCard
+          minutes={stats.summary.totalMinutes}
+          dayMinutes={stats.today.minutes}
+          selected={Boolean(selectedDate)}
+        />
+        <StreakCard streak={stats.global.streak} />
+        <ActivityDaysCard activeDays={stats.global.activeDays} goalDays={stats.global.goalDays} />
       </div>
 
-      {!recovery && (
-        <Card>
-          <div className="heatmap-layout">
-            <div className="heatmap-panel heatmap-panel--controls">
-              <header className="card__header">
-                <h3 className="card__title">Calendario de actividad</h3>
-                <p className="card__description">Pulsa un día para enfocar las tarjetas en esa fecha</p>
-              </header>
-              <label className="field">
-                <span className="field__label">Rango</span>
-                <select className="control control--select" value={heatmapRange} onChange={handleHeatmapRangeChange}>
-                  {HEATMAP_OPTIONS.map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <div className="heatmap-panel heatmap-panel--grid" ref={gridRef}>
-              <ActivityHeatmap
-                days={stats.heatmap.days}
-                rangeKey={stats.heatmap.range}
-                from={stats.heatmap.from}
-                to={stats.heatmap.to}
-                selectedDate={selectedDate}
-                today={todayString()}
-                availableWidth={availableWidth}
-                onSelectDate={(date) => setSelectedDate((current) => (current === date ? null : date))}
-              />
-            </div>
+      <Card>
+        <div className="heatmap-layout">
+          <div className="heatmap-panel heatmap-panel--controls">
+            <header className="card__header">
+              <h3 className="card__title">Calendario de actividad</h3>
+              <p className="card__description">Pulsa un día para enfocar las tarjetas en esa fecha</p>
+            </header>
+            <label className="field">
+              <span className="field__label">Rango</span>
+              <select className="control control--select" value={heatmapRange} onChange={handleHeatmapRangeChange}>
+                {HEATMAP_OPTIONS.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
-        </Card>
-      )}
+          <div className="heatmap-panel heatmap-panel--grid" ref={gridRef}>
+            <ActivityHeatmap
+              days={stats.heatmap.days}
+              rangeKey={stats.heatmap.range}
+              from={stats.heatmap.from}
+              to={stats.heatmap.to}
+              selectedDate={selectedDate}
+              today={todayString()}
+              availableWidth={availableWidth}
+              onSelectDate={(date) => setSelectedDate((current) => (current === date ? null : date))}
+            />
+          </div>
+        </div>
+      </Card>
     </div>
   );
 }

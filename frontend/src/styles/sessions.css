@@ -124,6 +124,46 @@
   flex-shrink: 0;
 }
 
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.duration {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.duration__inputs {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+  min-width: 0;
+}
+
+.duration__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.duration__item input {
+  width: var(--duration-input-width);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.duration__item span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 @media (max-width: 560px) {
   .session {
     flex-direction: column;
@@ -137,4 +177,10 @@
   .session__actions .button {
     flex: 1;
   }
+}
+
+/* Duración de solo lectura en el formulario final del cronómetro. */
+.duration__locked {
+  margin: 0;
+  font-weight: 600;
 }

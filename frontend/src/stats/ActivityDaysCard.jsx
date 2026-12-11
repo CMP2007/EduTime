@@ -1,10 +1,9 @@
 import Card from '../components/Card.jsx';
 
-/** Resumen global de actividad: días con clases, meta, libres estudiados y porcentaje. */
-function ActivityDaysCard({ activeDays = 0, goalDays = 0, restDays = 0 }) {
-  const notMet = Math.max(0, activeDays - goalDays - restDays);
-  const computable = goalDays + notMet;
-  const percent = computable > 0 ? Math.round((goalDays / computable) * 100) : 0;
+/** Resumen global de actividad: días con clases, cuántos cumplieron la meta y el porcentaje. */
+function ActivityDaysCard({ activeDays = 0, goalDays = 0 }) {
+  const notMet = Math.max(0, activeDays - goalDays);
+  const percent = activeDays > 0 ? Math.round((goalDays / activeDays) * 100) : 0;
 
   return (
     <Card title="Días con actividad" description="Histórico completo">
@@ -24,12 +23,6 @@ function ActivityDaysCard({ activeDays = 0, goalDays = 0, restDays = 0 }) {
           <span className="goal-breakdown__label">Sin meta</span>
           <span className="goal-breakdown__value">
             {notMet} <span className="goal-breakdown__unit">{notMet === 1 ? 'día' : 'días'}</span>
-          </span>
-        </li>
-        <li>
-          <span className="goal-breakdown__label">Días libres estudiados</span>
-          <span className="goal-breakdown__value">
-            {restDays} <span className="goal-breakdown__unit">{restDays === 1 ? 'día' : 'días'}</span>
           </span>
         </li>
       </ul>

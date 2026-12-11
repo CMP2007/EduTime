@@ -15,7 +15,6 @@ const dataDir = resolveDataDir();
 
 export const sessionsFile = join(dataDir, 'sessions.json');
 export const themesFile = join(dataDir, 'themes.json');
-export const settingsFile = join(dataDir, 'settings.json');
 
 /**
  * Lee un archivo de datos.

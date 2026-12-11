@@ -120,7 +120,7 @@ describe('App · cronómetro en vivo', () => {
     await startLive();
 
     expect(screen.queryByRole('button', { name: 'Registrar clase en vivo' })).toBeNull();
-    expect(await within(card()).findByText('Matemáticas')).toBeTruthy();
+    expect(within(card()).getByText('Matemáticas')).toBeTruthy();
     expect(clock()).toBe('00:00:00');
     expect(within(card()).getByText('En marcha')).toBeTruthy();
     expect(sessionsApiMock.create).not.toHaveBeenCalled();

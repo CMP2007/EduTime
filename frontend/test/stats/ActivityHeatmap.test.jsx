@@ -5,8 +5,8 @@ import ActivityHeatmap from '../../src/stats/ActivityHeatmap.jsx';
 import { layoutWidth } from '../../src/stats/heatmapLayout.js';
 import { HEATMAP_LEVEL_COUNT, HEATMAP_LEVEL_MAX } from '../../src/stats/heatmapLevel.js';
 
-function makeDay(date, minutes = 0, goalMet = false, extra = {}) {
-  return { date, minutes, goalMinutes: 180, goalMet, restDay: false, ...extra };
+function makeDay(date, minutes = 0, goalMet = false) {
+  return { date, minutes, goalMet };
 }
 
 function rangeDays(from, to) {
@@ -305,83 +305,6 @@ describe('ActivityHeatmap · hoy y accesibilidad', () => {
     expect(container.querySelector('.heatmap__calendar-label').textContent).toBe(
       '28 dic 2026 – 10 ene 2027',
     );
-  });
-});
-
-describe('ActivityHeatmap · días libres y meta por día (RF-18, RF-19)', () => {
-  it('usa la meta del día para el nivel de intensidad', () => {
-    const { container } = render(
-      <ActivityHeatmap
-        days={[
-          makeDay('2026-10-12', 60, false, { goalMinutes: 90 }),
-          makeDay('2026-10-13', 60, false, { goalMinutes: 180 }),
-        ]}
-        rangeKey="week"
-        from="2026-10-12"
-        to="2026-10-18"
-      />,
-    );
-
-    const cells = calendarCells(container);
-
-    expect(cells[0].className).toContain('heatmap__cell--l3');
-    expect(cells[1].className).toContain('heatmap__cell--l2');
-  });
-
-  it('indica un día libre sin clases con «día libre» en vez de «sin clases»', () => {
-    const { container } = render(
-      <ActivityHeatmap
-        days={[makeDay('2026-10-14', 0, false, { restDay: true })]}
-        rangeKey="week"
-        from="2026-10-12"
-        to="2026-10-18"
-      />,
-    );
-
-    const cell = calendarCells(container)[2];
-
-    expect(cell.className).toContain('heatmap__cell--rest');
-    expect(cell.getAttribute('aria-label')).toContain('día libre');
-    expect(cell.getAttribute('aria-label')).not.toContain('sin clases');
-    expect(cell.getAttribute('title')).toContain('día libre');
-  });
-
-  it('indica un día libre con clases mostrando sus minutos', () => {
-    const { container } = render(
-      <ActivityHeatmap
-        days={[makeDay('2026-10-14', 90, false, { restDay: true })]}
-        rangeKey="week"
-        from="2026-10-12"
-        to="2026-10-18"
-      />,
-    );
-
-    const cell = calendarCells(container)[2];
-
-    expect(cell.className).toContain('heatmap__cell--rest');
-    expect(cell.getAttribute('aria-label')).toContain('mié 14 oct 2026: 1h 30m · día libre');
-  });
-
-  it('mantiene día libre, meta, selección y hoy a la vez', () => {
-    const { container } = render(
-      <ActivityHeatmap
-        days={[makeDay('2026-10-15', 200, true, { restDay: true })]}
-        rangeKey="week"
-        from="2026-10-12"
-        to="2026-10-18"
-        today="2026-10-15"
-        selectedDate="2026-10-15"
-      />,
-    );
-
-    const cell = calendarCells(container)[3];
-
-    expect(cell.className).toContain('heatmap__cell--rest');
-    expect(cell.className).toContain('heatmap__cell--goal');
-    expect(cell.className).toContain('heatmap__cell--selected');
-    expect(cell.className).toContain('heatmap__cell--today');
-    expect(cell.getAttribute('aria-current')).toBe('date');
-    expect(cell.getAttribute('aria-label')).toContain('día libre');
   });
 });
 

@@ -45,7 +45,7 @@ function StatsPanel({ onEdit, onDelete }) {
     <div className="panel">
       <PeriodFilter period={filter.period} date={filter.date} onChange={handleFilterChange} />
 
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && <p className="error">{error}</p>}
       {!error && !stats && (
         <p className="muted">{loading ? 'Cargando estadísticas…' : 'Sin datos.'}</p>
       )}
@@ -64,7 +64,7 @@ function StatsPanel({ onEdit, onDelete }) {
               </p>
             </Card>
 
-            <Card title="Días meta del periodo" description="Días que alcanzaron su meta">
+            <Card title="Días meta del periodo" description="Días con 3h o más">
               <div className="metric">
                 <span className="metric__value">{stats.summary.goalDays}</span>
                 <span className="metric__unit">días</span>

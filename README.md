@@ -23,8 +23,7 @@ Aplicación para el **control de tus horas de estudio**.
   final y no envía el cronómetro al servidor.
 - Al eliminar una temática con clases se pregunta si reasignarlas a otra temática o eliminarlas junto
   con ella.
-- **Inicio**: selector de fecha de referencia alineado a la derecha, que enfoca las tarjetas y el calendario; meta diaria configurable, racha actual y récord, horas de la semana, días con meta cumplida, tarjeta de días libres (cuando hay cupo) y calendario de actividad (heatmap). El calendario adapta el tamaño de sus recuadros al periodo elegido (semana, 2 semanas, mes, 3/6/12 meses y año), aprovecha el ancho del panel sin desbordar (2 semanas usa el 78 % y el mes tiene un tope de 36 px) y resalta el día de hoy con un borde propio. Rotula los días de la semana (cabecera de columnas en semana, 2 semanas y mes; columna a la izquierda en los periodos agrupados por mes) y, en el mes, reparte las semanas en dos por fila; en los periodos de varios meses cada día se queda en su mes aunque la columna semanal quede incompleta. El rango elegido se recuerda entre visitas.
-- **Meta y días libres configurables**: la rueda de «Meta de hoy» abre un formulario en línea para fijar la meta (horas y minutos), el cupo semanal de días libres (0–6) y los días fijos. Al guardar se crea una versión con vigencia del día actual y se aplica al instante en Inicio y Estadísticas; el pasado no se recalcula. Un día libre con meta suma a la racha y, sin meta, no la rompe; los días libres se indican siempre en la tarjeta y en el calendario.
+- **Inicio**: selector de fecha de referencia alineado a la derecha, que enfoca las tarjetas y el calendario; meta diaria (3h), racha actual y récord, horas de la semana, días con meta cumplida y calendario de actividad (heatmap). El calendario adapta el tamaño de sus recuadros al periodo elegido (semana, 2 semanas, mes, 3/6/12 meses y año), aprovecha el ancho del panel sin desbordar (2 semanas usa el 78 % y el mes tiene un tope de 36 px) y resalta el día de hoy con un borde propio. Rotula los días de la semana (cabecera de columnas en semana, 2 semanas y mes; columna a la izquierda en los periodos agrupados por mes) y, en el mes, reparte las semanas en dos por fila; en los periodos de varios meses cada día se queda en su mes aunque la columna semanal quede incompleta. El rango elegido se recuerda entre visitas.
 - **Historial**: listado completo con filtros por fecha, por temática y búsqueda en las observaciones; editar y eliminar (con confirmación). Las observaciones se muestran en una línea con desvanecido y un control «Mostrar más»/«Mostrar menos» cuando no caben; la vista expandida conserva los saltos de línea y el control solo aparece si el texto no cabe.
 - **Estadísticas**: horas por periodo (día, semana, 2 semanas, mes, 3/6/12 meses y año), horas por temática, clase más larga y totales históricos. El selector distingue «Últimos 12 meses» de «Año natural (ene–dic)». El periodo elegido se recuerda entre visitas.
 - **Direcciones de pestaña**: cada pestaña tiene una URL propia (`#/inicio`, `#/historial` y `#/estadisticas`).
@@ -41,11 +40,8 @@ Aplicación para el **control de tus horas de estudio**.
 
 ## Reglas de negocio
 
-- La **meta diaria** es configurable entre 15 y 1439 minutos (23:59); sin configuración guardada vale 180 minutos (3 h). Se guarda como versiones con fecha de vigencia: cada día usa la meta vigente en su fecha y el pasado no se recalcula. Una meta de 600 minutos o más muestra un aviso no bloqueante de salud.
-- Un **día con meta cumplida** es el que alcanza la meta vigente en su fecha (aunque sean varias clases). El **calendario** alcanza su máxima intensidad al llegar a la meta; los niveles intermedios son 1/3 y 2/3 de esa meta, redondeados al minuto.
-- La **racha** son días consecutivos en los que se **cumplió la meta diaria**. Si hoy aún no se llega a la meta, la racha sigue viva hasta fin del día. Un día libre no cumplido se salta: no suma ni rompe. La **mejor racha** usa la misma regla y es el máximo histórico.
-- **Días libres**: el cupo semanal va de 0 a 6 e incluye los fijos y los sueltos. Los fijos se marcan por día de la semana; los sueltos se consumen automáticamente cada semana natural (lunes–domingo), en orden cronológico, entre los días no fijos anteriores a hoy que no alcanzaron su meta. Hoy y el futuro no consumen; el cupo se reinicia cada lunes. Un día libre con meta cuenta como meta cumplida; sin meta, no rompe la racha.
-- Un día libre se indica siempre: en la tarjeta «Meta de hoy» («Día libre» o «Día libre con meta cumplida») y en el calendario (texto accesible «día libre» e indicación visual).
+- Un **día con meta cumplida** es el que suma **3 horas o más** (aunque sean varias clases).
+- La **racha** son días consecutivos en los que se **cumplió la meta diaria (≥ 180 min)**. Si hoy aún no se llega a la meta, la racha sigue viva hasta fin del día. Se guarda la **racha más extensa** (récord).
 - Cada clase dura como **mínimo 15 minutos** y como **máximo 23:59** (`durationMinutes`, 1439).
 - La duración se puede enviar como **horas + minutos**, **solo horas** o **solo minutos**; la parte
   ausente (no enviada, `null` o cadena vacía) vale `0`.
@@ -117,15 +113,6 @@ Aplicación para el **control de tus horas de estudio**.
 | `durationMinutes` | int | 15 – 1439 (23:59) |
 | `notes` | string | Opcional, max 500 |
 
-### Configuración diaria
-
-| Campo | Tipo | Regla |
-|---|---|---|
-| `goalMinutes` | int | 15 – 1439; por defecto 180 |
-| `quota` | int | 0 – 6 días libres por semana |
-| `fixedDays` | int[] | Días fijos (lunes = 0), sin repetir y sin superar `quota` |
-| `effectiveDate` | string | Solo en el archivo: fecha desde la que aplica la versión |
-
 ## API (resumen)
 
 - `GET /api/health`
@@ -136,15 +123,11 @@ Aplicación para el **control de tus horas de estudio**.
 - `GET /api/sessions` (filtros `from`/`to`/`themeId`; `q` busca solo en las observaciones),
   `POST /api/sessions`, `PUT /api/sessions/:id`, `DELETE /api/sessions/:id`
 - `GET /api/stats` (params `period`, `date`, `heatmap`, `heatmapDate`)
-- `GET /api/settings` devuelve la configuración vigente hoy; `PUT /api/settings`
-  (`{ goalMinutes, quota, fixedDays }`) guarda o sustituye la versión del día local actual.
 - `POST /api/seed` carga los datos de ejemplo; responde `204` y `409` si ya hay clases.
 
 Los errores de validación responden `400` (incluidos `period` y `heatmap` inválidos en `/api/stats`,
 fechas inválidas en `POST`/`PUT /api/sessions` y en los filtros `from`/`to`/`themeId`, y rangos
-invertidos); los recursos inexistentes, `404`; los datos de ejemplo con clases existentes, `409`. Si la
-configuración guardada incumple las reglas, `GET /api/settings` y `/api/stats` responden `422` con un
-mensaje explícito; guardar desde Inicio descarta las versiones inválidas y conserva las válidas.
+invertidos); los recursos inexistentes, `404`; los datos de ejemplo con clases existentes, `409`.
 
 ### Duración de las clases
 
@@ -182,20 +165,14 @@ mensaje explícito; guardar desde Inicio descarta las versiones inválidas y con
                "longestClass": { "id", "themeId", "name", "date", "durationMinutes" },
                "subjects": [ { "themeId", "name", "minutes", "sessions" } ] },
   "global":  { "totalMinutes", "totalSessions",
-               "activeDays", "goalDays", "restDays",    // históricos (todos los días)
+               "activeDays", "goalDays",              // históricos (todos los días)
                "streak": { "current", "best" } },      // global hasta hoy
-  "today":   { "date", "minutes", "goalMinutes", "goalMet", "restDay" },  // día de referencia
-  "heatmap": { "range", "label", "from", "to",
-               "days": [ { "date", "minutes", "goalMinutes", "goalMet", "restDay" } ] },
-  "rest":    { "quota", "fixedDays", "looseTotal", "looseAvailable" },
+  "today":   { "date", "minutes", "goalMinutes", "goalMet" },  // día de referencia
+  "heatmap": { "range", "label", "from", "to", "goalMinutes",
+               "days": [ { "date", "minutes", "goalMet" } ] },
   "notice":  null  // aviso de recorte del rango, o null si no hubo recorte
 }
 ```
-
-Cada día del calendario lleva su propia `goalMinutes` (la meta vigente en esa fecha) y `restDay`. Los
-umbrales de intensidad son 1/3, 2/3 y la meta redondeados al minuto. `rest` resume la semana en curso
-(fijos, sueltos totales y disponibles) con independencia de la fecha de referencia; `restDays` cuenta
-los días libres con clases que no alcanzaron su meta.
 
 Las horas se agrupan por `themeId` del catálogo y el nombre mostrado es el actual: renombrar una
 temática cambia `name` en `longestClass` y `subjects` sin recalcular las horas. Una clase que
