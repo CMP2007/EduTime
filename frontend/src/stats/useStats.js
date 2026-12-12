@@ -8,6 +8,7 @@ export function useStats({ period, date, heatmap, heatmapDate }) {
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [errorStatus, setErrorStatus] = useState(null);
   const requestIdRef = useRef(0);
   const controllerRef = useRef(null);
 
@@ -33,11 +34,13 @@ export function useStats({ period, date, heatmap, heatmapDate }) {
       }
       setStats(data);
       setError('');
+      setErrorStatus(null);
     } catch (requestError) {
       if (requestError?.name === 'AbortError' || requestId !== requestIdRef.current) {
         return;
       }
       setError(requestError.message);
+      setErrorStatus(requestError?.status ?? null);
     } finally {
       if (requestId === requestIdRef.current) {
         setLoading(false);
@@ -50,6 +53,6 @@ export function useStats({ period, date, heatmap, heatmapDate }) {
     return () => controllerRef.current?.abort();
   }, [reload, versions.stats]);
 
-  return { stats, loading, error, reload };
+  return { stats, loading, error, errorStatus, reload };
 }
 

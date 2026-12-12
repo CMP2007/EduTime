@@ -88,7 +88,7 @@ tests sin cambio observable. No queda ningún ítem en curso ni pendiente.
 | B5-1 | Sin tests en la lógica crítica de estadísticas | alta | `stats.service.test.js` cubre racha, meta, periodos, resumen y heatmap con repositorio simulado; commit `6e4c1d5`. |
 | B5-2 | Agrupación por temática por título exacto (sin normalizar) | baja | Catálogo con `themeId` estable y nombre único normalizado; las estadísticas agrupan por `themeId`. Spec 006. |
 | B5-3 | Racha recalculada en cada petición (sin caché) | baja | `createStreakMemo` memoiza por día de referencia y fechas con meta; de ~9 ms a ~1,5 ms con 3650 clases (2026-11-15). |
-| B5-4 | Meta diaria fija (180) y duplicada backend/frontend | baja | `GOAL_MINUTES` en `domain-constants`; backend y frontend la importan de ahí (refactor `46c0d4c`). La meta sigue fija por diseño. |
+| B5-4 | Meta diaria fija (180) y duplicada backend/frontend | baja | `GOAL_MINUTES` en `domain-constants`; backend y frontend la importan de ahí (refactor `46c0d4c`). La meta pasó a ser configurable en la feature 014 (versiones por fecha); `GOAL_MINUTES` queda como valor por defecto. |
 
 ## Bloque 6 — Frontend: arranque y orquestación
 

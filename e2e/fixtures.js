@@ -85,6 +85,13 @@ export async function resetStore(request) {
     const response = await request.delete(`${API_URL}/themes/${theme.id}`);
     expect(response.ok()).toBe(true);
   }
+
+  // La configuración no tiene borrado: guardar la predeterminada hoy sustituye
+  // la versión del día (y recupera el archivo si una prueba lo dejó inválido).
+  const settingsResponse = await request.put(`${API_URL}/settings`, {
+    data: { goalMinutes: 180, quota: 0, fixedDays: [] },
+  });
+  expect(settingsResponse.ok()).toBe(true);
 }
 
 export const test = base.extend({

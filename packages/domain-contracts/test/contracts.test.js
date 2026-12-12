@@ -5,11 +5,13 @@ import {
   ContractError,
   assertSession,
   assertSessionList,
+  assertSettings,
   assertStats,
   assertTheme,
   assertThemeList,
   validateSession,
   validateSessionList,
+  validateSettings,
   validateStats,
   validateTheme,
   validateThemeList,
@@ -38,6 +40,15 @@ function buildSession(overrides = {}) {
   };
 }
 
+function buildSettings(overrides = {}) {
+  return {
+    goalMinutes: 180,
+    quota: 2,
+    fixedDays: [5],
+    ...overrides,
+  };
+}
+
 function buildStats(overrides = {}) {
   return {
     period: { key: 'week', label: 'Semana actual', from: '2026-10-12', to: '2026-10-18' },
@@ -60,20 +71,27 @@ function buildStats(overrides = {}) {
       totalSessions: 10,
       activeDays: 8,
       goalDays: 6,
+      restDays: 1,
       streak: { current: 2, best: 5 },
     },
-    today: { date: '2026-10-15', minutes: 120, goalMinutes: 180, goalMet: false },
+    today: {
+      date: '2026-10-15',
+      minutes: 120,
+      goalMinutes: 180,
+      goalMet: false,
+      restDay: false,
+    },
     heatmap: {
       range: 'week',
       label: 'Semana actual',
       from: '2026-10-12',
       to: '2026-10-18',
-      goalMinutes: 180,
       days: [
-        { date: '2026-10-12', minutes: 0, goalMet: false },
-        { date: '2026-10-13', minutes: 200, goalMet: true },
+        { date: '2026-10-12', minutes: 0, goalMinutes: 180, goalMet: false, restDay: false },
+        { date: '2026-10-13', minutes: 200, goalMinutes: 180, goalMet: true, restDay: false },
       ],
     },
+    rest: { quota: 2, fixedDays: [5], looseTotal: 1, looseAvailable: 1 },
     notice: null,
     ...overrides,
   };
@@ -167,6 +185,69 @@ describe('domain-contracts · métricas', () => {
 
     assert.equal(issues.length, 1);
     assert.match(issues[0], /la respuesta debe ser un objeto/);
+  });
+
+  it('exige los campos nuevos de descansos y metas por día', () => {
+    const withoutRestDays = buildStats();
+    delete withoutRestDays.global.restDays;
+    assert.match(validateStats(withoutRestDays)[0], /global\.restDays/);
+
+    const withoutTodayRest = buildStats();
+    delete withoutTodayRest.today.restDay;
+    assert.match(validateStats(withoutTodayRest)[0], /today\.restDay/);
+
+    const withoutDayGoal = buildStats();
+    delete withoutDayGoal.heatmap.days[0].goalMinutes;
+    assert.match(validateStats(withoutDayGoal)[0], /heatmap\.days\[0\]\.goalMinutes/);
+
+    const withoutDayRest = buildStats();
+    delete withoutDayRest.heatmap.days[0].restDay;
+    assert.match(validateStats(withoutDayRest)[0], /heatmap\.days\[0\]\.restDay/);
+
+    const withoutRest = buildStats();
+    delete withoutRest.rest;
+    assert.match(validateStats(withoutRest)[0], /rest/);
+  });
+
+  it('exige los campos del resumen semanal de descansos', () => {
+    const stats = buildStats();
+    delete stats.rest.looseAvailable;
+
+    assert.match(validateStats(stats)[0], /rest\.looseAvailable/);
+  });
+});
+
+describe('domain-contracts · configuración', () => {
+  it('acepta una configuración válida', () => {
+    assert.deepEqual(validateSettings(buildSettings()), []);
+  });
+
+  it('tolera campos adicionales', () => {
+    assert.deepEqual(validateSettings(buildSettings({ extra: true })), []);
+  });
+
+  it('señala un campo ausente con su ruta', () => {
+    const settings = buildSettings();
+    delete settings.goalMinutes;
+
+    const issues = validateSettings(settings);
+
+    assert.equal(issues.length, 1);
+    assert.match(issues[0], /goalMinutes/);
+  });
+
+  it('señala un tipo incorrecto en los días fijos', () => {
+    const issues = validateSettings(buildSettings({ fixedDays: [5, 'domingo'] }));
+
+    assert.equal(issues.length, 1);
+    assert.match(issues[0], /fixedDays\[1\]/);
+  });
+
+  it('rechaza un cuerpo que no es un objeto', () => {
+    const issues = validateSettings([]);
+
+    assert.equal(issues.length, 1);
+    assert.match(issues[0], /debe ser un objeto/);
   });
 });
 
@@ -297,5 +378,10 @@ describe('domain-contracts · aserciones', () => {
   it('assertTheme y assertThemeList lanzan ContractError', () => {
     assert.throws(() => assertTheme({}), ContractError);
     assert.throws(() => assertThemeList([{}]), ContractError);
+  });
+
+  it('assertSettings no lanza con una configuración válida y sí con una inválida', () => {
+    assert.doesNotThrow(() => assertSettings(buildSettings()));
+    assert.throws(() => assertSettings({}), ContractError);
   });
 });

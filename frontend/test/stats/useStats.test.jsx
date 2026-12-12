@@ -1,6 +1,7 @@
 import { act } from 'react';
 import { renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../src/api/ApiError.js';
 import { DataRefreshProvider } from '../../src/context/DataRefreshContext.jsx';
 import { useStats } from '../../src/stats/useStats.js';
 import { buildStats } from '../fixtures/contracts.js';
@@ -124,5 +125,31 @@ describe('useStats · cancelación', () => {
     });
 
     expect(result.current.error).toBe('');
+  });
+});
+
+describe('useStats · estado HTTP del error', () => {
+  it('publica el código del fallo y lo limpia al recargar con éxito', async () => {
+    statsApiMock.get
+      .mockRejectedValueOnce(
+        new ApiError(
+          'La configuración guardada con vigencia 2026-01-01 no es válida. Corrige la configuración desde Inicio.',
+          422,
+        ),
+      )
+      .mockResolvedValueOnce(buildStats());
+
+    const { result } = renderHook(() => useStats(filters), { wrapper });
+
+    await waitFor(() => expect(result.current.error).toMatch(/no es válida/));
+    expect(result.current.errorStatus).toBe(422);
+
+    await act(async () => {
+      await result.current.reload();
+    });
+
+    await waitFor(() => expect(result.current.stats).toEqual(buildStats()));
+    expect(result.current.error).toBe('');
+    expect(result.current.errorStatus).toBeNull();
   });
 });

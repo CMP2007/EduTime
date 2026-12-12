@@ -1,5 +1,14 @@
 /** Fixtures completas del contrato de la API para los tests de frontend. */
 
+export function buildSettings(overrides = {}) {
+  return {
+    goalMinutes: 180,
+    quota: 0,
+    fixedDays: [],
+    ...overrides,
+  };
+}
+
 export function buildTheme(overrides = {}) {
   return {
     id: 'theme-1',
@@ -45,20 +54,21 @@ export function buildStats(overrides = {}) {
       totalSessions: 10,
       activeDays: 8,
       goalDays: 6,
+      restDays: 0,
       streak: { current: 2, best: 5 },
     },
-    today: { date: '2026-10-15', minutes: 120, goalMinutes: 180, goalMet: false },
+    today: { date: '2026-10-15', minutes: 120, goalMinutes: 180, goalMet: false, restDay: false },
     heatmap: {
       range: 'week',
       label: 'Semana actual',
       from: '2026-10-12',
       to: '2026-10-18',
-      goalMinutes: 180,
       days: [
-        { date: '2026-10-12', minutes: 0, goalMet: false },
-        { date: '2026-10-15', minutes: 120, goalMet: false },
+        { date: '2026-10-12', minutes: 0, goalMinutes: 180, goalMet: false, restDay: false },
+        { date: '2026-10-15', minutes: 120, goalMinutes: 180, goalMet: false, restDay: false },
       ],
     },
+    rest: { quota: 0, fixedDays: [], looseTotal: 0, looseAvailable: 0 },
     notice: null,
     ...overrides,
   };
